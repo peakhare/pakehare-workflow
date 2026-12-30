@@ -41,6 +41,10 @@ Seven specialist skills and five review and recovery references adapt [affaan-m/
 
 See the [ECC source notes](skills/agent-workflow/references/ecc-sources.md) for retained methods, local changes, and maintenance guidance, and the [original MIT license](skills/agent-workflow/references/ECC-UPSTREAM-LICENSE).
 
+### pstack
+
+The task-specific verification and investigation guidance draws on Lauren Tan's [pstack](https://github.com/cursor/plugins/tree/af458a9b16b38f5777f6961c27cd628910380dfa/pstack). See the [adaptation notes](skills/agent-workflow/references/sources.md#pstack) and [original MIT license](skills/agent-workflow/references/PSTACK-UPSTREAM-LICENSE).
+
 ## Original contributions
 
 This project developed the following independently of the upstream sources:

@@ -12,6 +12,18 @@ Upstream: [mattpocock/skills](https://github.com/mattpocock/skills/tree/f3fc5632
 | domain-modeling | [domain-modeling](https://github.com/mattpocock/skills/blob/f3fc5632f401156837ee3872f14fe33ccf1024ea/skills/engineering/domain-modeling/SKILL.md) and ADR/Glossary formats | Terminology clarification, concrete scenarios, on-demand ADRs, one-paragraph rationale | Main-agent control of document writes; candidates do not masquerade as delivered capabilities |
 | grilling | [grilling](https://github.com/mattpocock/skills/blob/f3fc5632f401156837ee3872f14fe33ccf1024ea/skills/productivity/grilling/SKILL.md) | Decision trees, rounds of questions with settled prerequisites, recommended answers | Only unresolved questions affecting current scope, direct fact investigation by default, authorized delegation only |
 
+## pstack
+
+The [verification methods](verification.md) draw on [pstack](https://github.com/cursor/plugins/tree/af458a9b16b38f5777f6961c27cd628910380dfa/pstack) by Lauren Tan at revision `af458a9b16b38f5777f6961c27cd628910380dfa`. See the [upstream MIT license](PSTACK-UPSTREAM-LICENSE).
+
+| Upstream method | Local use |
+| --- | --- |
+| `poteto-mode` playbooks for investigation, bug fixes, refactoring, performance and session pickup | Separate explanation from delivery, collect the relevant baseline and check actual progress on resumption. |
+| `principle-attack-the-premise` and `blast-radius` | Test an assumption behind failed repairs or downstream compatibility. |
+| `benchmark-checklist` and `create-verification-skill` | Check completed work, comparable measurements and reproducible user actions. Projects own commands, environments and thresholds. |
+
+These methods fit the existing execution modes. They introduce no model selection, required plugin, automatic publishing or new approval stage.
+
 ## User-Customized Rules
 
 The issue/PR split, risk-based execution modes, writing skills, lessons and ADR triggers are local workflow decisions, not upstream conventions.

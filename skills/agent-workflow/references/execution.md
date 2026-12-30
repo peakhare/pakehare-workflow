@@ -18,7 +18,7 @@ The first `reviewer` starts without inherited parent conversation through the ru
 
 Provide only what the assigned task needs:
 
-- Goal, completion conditions, dependencies and required validation.
+- Goal, completion conditions, dependencies and required validation. For [task-specific evidence](verification.md), include the relevant interface, any pre-change checks and available project procedures.
 - Repo/worktree, fixed delivery baseline, allowed write scope and current write owner.
 - Issue link, decision and acceptance criteria for tracked work, applicable proposed contract/PRD/Design and relevant current/source clauses, with approval basis.
 - Absolute tdd path, necessary code pointers and existing evidence location.
@@ -68,4 +68,6 @@ No quota reduces required checks. No role repeats full validation solely to demo
 
 Do not infer failure from a healthy long-running check. Preserve delegated scope and authorized runtime settings; publishing and destructive cleanup remain separately authorized. Preserve evidence through review, acceptance and recovery, and redact sensitive values.
 
-A short recovery checkpoint is needed when replacing an agent, pausing, resuming interrupted work or integrating parallel work: record repo/worktree, ownership, completed/pending work, candidate/evidence, unresolved findings and next hypothesis/action. A replacement verifies the tree and ownership before writing. Normal continuation sends deltas, not a fresh full checkpoint each turn. Transfer write ownership explicitly; each worktree has one writer and no writer races a read-only review.
+When pausing, replacing an agent or integrating parallel work, leave a short checkpoint in the handoff. Include the repository and worktree, write owner, completed and pending work, candidate, evidence, unresolved findings and next action. For routine continuation, send only changes.
+
+On resumption, compare the checkpoint with the actual tree, active writers and latest decisions. If the checkpoint is missing, reconstruct it from those sources. Check which evidence still applies under [validation responsibilities](#validation-responsibilities). Inspect the result of any uncertain action before retrying it. Transfer write ownership explicitly. Each worktree has one writer and stays unchanged during read-only review.

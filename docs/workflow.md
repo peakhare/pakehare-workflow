@@ -2,6 +2,8 @@
 
 Start with [workflow-bootstrap](../skills/workflow-bootstrap/SKILL.md). Check the project rules and original sources before choosing methods. Permission to discuss a plan does not authorize file changes. Permission to implement does not authorize publication.
 
+For an explanation alone, trace the code and report the supporting evidence and remaining uncertainty. For example, “Why does this request return 400?” calls for an explanation. “Fix the incorrect 400” starts the delivery workflow. “Check this patch against the issue” calls for independent review.
+
 ## Define what counts as done
 
 For a feature or bug fix, find the matching issue first. Reuse it or, if none exists, create one under the project's rules and permissions. When starting or resuming work, check the latest issue body, acceptance criteria, and linked task status. If required issue access is missing, provide a draft and report the blocker. Do not start dependent work from a chat summary.
@@ -38,6 +40,17 @@ For team work, start the implementer first. Once the candidate is stable, start 
 The reviewer must start with no inherited conversation from the main agent or implementer and remain read-only. A role name or prompt cannot enforce those controls. If the harness lacks a required capability, report the blocker. Do not change the harness configuration or pass off self-review as independent review.
 
 ## Match evidence to the guarantee
+
+Choose the [verification method](../skills/agent-workflow/references/verification.md) before editing so the original behavior is still available. The execution mode determines who does the work. The claim determines what they need to show.
+
+| Claim | Evidence that matters |
+| --- | --- |
+| The bug is fixed | The original request produces the specified response and side effects. A passing helper test alone leaves the request path unverified. |
+| A refactor preserves behavior | The same representative cases pass before and after the change. Include relevant failures and state changes. |
+| Export finishes faster | Comparable runs produce complete, correct exports. Report the timing range and errors for each version. Timing the enqueue operation answers a different question. |
+| Existing clients still work | A supported older client reads the new response correctly, even if the client lives outside the repository. |
+
+For repeated checks, link a [project procedure](customization.md#reusable-verification-procedures) from the profile. Keep the result of each run with the candidate.
 
 Identify the candidate version, environment, and inputs for each check. A test with simulated storage can verify application logic, but not the behavior of a real database. If the contract promises transaction rollback, verify it against a real transaction. When the implementation, test cases, runner, or dependencies change, reassess affected evidence instead of making every role rerun the entire suite.
 

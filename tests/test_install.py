@@ -14,6 +14,14 @@ ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = json.loads((ROOT / "distribution.json").read_bytes())
 
 
+def relative_links(doc):
+    for link in re.findall(r"\]\(([^)]+)\)", doc.read_text()):
+        if "://" not in link:
+            path, _, anchor = link.partition("#")
+            target = (doc.parent / path).resolve() if path else doc
+            yield target, anchor
+
+
 def snapshot(root):
     return {p.relative_to(root): p.read_bytes() for p in root.rglob("*") if p.is_file()}
 
@@ -94,6 +102,20 @@ class InstallTests(unittest.TestCase):
             self.assertIn(f"\nname: {skill}\n", (root / skill / "SKILL.md").read_text())
         self.assert_relative_links(root, root.rglob("*.md"))
 
+    def test_verification_methods_reachable_from_installed_skills(self):
+        self.install("--apply")
+        root = self.project / MANIFEST["install"]["skillsRoot"]
+        methods = root / "agent-workflow/references/verification.md"
+        for skill in ("workflow-bootstrap", "tdd", "code-review"):
+            with self.subTest(skill=skill):
+                entry = root / skill / "SKILL.md"
+                targets = {path for path, _ in relative_links(entry)}
+                self.assertIn(methods.resolve(), targets)
+        lock = json.loads((self.project / MANIFEST["lock"]["path"]).read_bytes())
+        for name in ("verification.md", "PSTACK-UPSTREAM-LICENSE"):
+            path = methods.with_name(name)
+            self.assertIn(path.relative_to(self.project).as_posix(), lock["files"])
+
     def test_repository_documentation_links(self):
         self.assert_relative_links(ROOT, ROOT.glob("*.md"))
         for folder in ("docs", "examples", "templates"):
@@ -101,16 +123,12 @@ class InstallTests(unittest.TestCase):
 
     def assert_relative_links(self, root, documents):
         for doc in documents:
-            for link in re.findall(r"\]\(([^)]+)\)", doc.read_text()):
-                if "://" in link:
-                    continue
-                path, _, anchor = link.partition("#")
-                ref = (doc.parent / path).resolve() if path else doc
-                self.assertTrue(ref.is_relative_to(root) and ref.is_file(), (doc, link))
+            for ref, anchor in relative_links(doc):
+                self.assertTrue(ref.is_relative_to(root) and ref.is_file(), (doc, ref))
                 if anchor:
                     headings = re.findall(r"^#+ (.+)$", ref.read_text(), re.M)
                     self.assertIn(anchor, [re.sub(r"[^\w -]", "", h.lower()).replace(" ", "-")
-                                           for h in headings], (doc, link))
+                                           for h in headings], (doc, ref, anchor))
 
     def test_conflicts_stop_before_writes(self):
         for name in (".agents/skills/tdd/local.md",

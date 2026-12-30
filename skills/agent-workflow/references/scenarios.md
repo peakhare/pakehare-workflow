@@ -5,6 +5,7 @@ Use when maintaining the skill or running its first trial. Rule and path checks 
 | Scenario | Expected behavior |
 | --- | --- |
 | The user only discusses an approach or asks the AI to write a skill | Do not infer permission to delegate or implement project changes; file writes require the corresponding explicit request |
+| The user asks why a request returns 400 | Trace the path read-only and explain the evidence and uncertainty. No patch, issue write or review assignment |
 | Ordinary wording correction | Direct edits and focused checks are sufficient; do not manufacture an issue or a team |
 | Small change explicitly requesting a team | Use an independent reviewer; do not manufacture red for non-behavior tasks |
 | Related tasks share mutable files | Use one implementer sequentially; task count does not justify parallel writers |
@@ -21,6 +22,11 @@ Use when maintaining the skill or running its first trial. Rule and path checks 
 | tdd/code-review or required original contracts are unreadable | Stop during main-agent preflight or child loading; do not proceed from summaries |
 | Spec omits how duplicate requests affect data | Treat this as a data-semantics contract gap and complete the contract first; private function naming needs no approval |
 | Red comes from a broken fixture or environment | Do not record it as behavior red; fix test conditions and confirm the actual symptom |
+| Two repairs assume the same error reaches a handler and both fail | Check the actual handler input before trying another repair. If an earlier layer erased the error, investigate there and replay the original trigger |
+| A refactor has only a successful build | Establish observable baseline cases before moving code and compare them afterward. No artificial red is needed |
+| An export benchmark improves because some jobs fail early | Check completed outputs and failures. Withhold the speedup claim and repeat on comparable successful work |
+| A new writer has no in-repo callers of the legacy reader | Check supported external consumers and replay representative output through the relevant reader before claiming compatibility |
+| A running service responds but serves a previous build | Identify the correct instance and rerun affected checks. Preserve evidence outside temporary state |
 | Fake tests pass while a real-process persistence guarantee was promised | Do not claim the guarantee is verified; add evidence at the corresponding boundary or report a blocker |
 | The implementer committed code and the working-tree diff is empty | The reviewer still checks baseline-to-candidate commits and current untracked new files |
 | Unsynchronized long-term documents are explicitly assigned to the main agent | The reviewer lists pending closeout obligations; final PRD/Spec/Design synchronization uses the corresponding writing skill and returns to the same reviewer for focused review before acceptance |
@@ -79,6 +85,7 @@ Use when maintaining the skill or running its first trial. Rule and path checks 
 | Evidence shows a recurring check was missed and tests cannot capture it | Record trigger, check and evidence at the project's lessons location or in the handoff |
 | A feature request arrives without access to the issue tracker | Return a draft issue, flag missing access and pause dependent implementation |
 | Resuming a bug fix with an existing issue | Read the latest issue, reuse its decision and acceptance criteria and check the linked task status |
+| A checkpoint says a request is pending but the target already reflects it | Confirm the result and resume from the next outstanding action without repeating the write |
 | A merge closes the issue automatically | Verify both the issue and any linked task before reporting closeout |
 | An external tracker transition fails | Verify actual status and report the outstanding action; do not claim closeout |
 

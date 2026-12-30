@@ -1,6 +1,6 @@
 ---
 name: workflow-bootstrap
-description: Plan or resume delivery, check issue readiness, choose direct, team or review-only work, and route decisions, evidence and document updates.
+description: Investigate project behavior, plan or resume delivery, check issue readiness, choose direct, team or review-only work, and select verification methods.
 license: MIT
 ---
 
@@ -9,6 +9,10 @@ license: MIT
 Read project instructions and `.agents/project-workflow.md` first. Use the project's actual document owners, permissions, validation and tracker rules. Resolve relative skill links from this file. Read only applicable methods and original sources. Report an unreadable required source and stop the affected work.
 
 The issue body owns delivery decisions and acceptance criteria. The PR owns verification evidence. The current Spec owns delivered guarantees. Discussion and planning alone do not authorize implementation, delegation, tracker writes or publication. Review-only work never updates issues or project files.
+
+For an explanation or investigation alone, trace the relevant sources read-only. Separate observed facts from hypotheses, cite the evidence and explain what check could resolve any remaining uncertainty. Stop with the answer. A request to assess a candidate against contracts or standards follows review-only mode.
+
+When resuming interrupted work, reconcile the [checkpoint](../agent-workflow/references/execution.md#issues-and-recovery) with current sources, actual changes and surviving evidence. Start at the first unresolved step after confirming scope and ownership.
 
 ## Decide in the issue
 
@@ -48,9 +52,13 @@ Before editing, establish authorization and select the mode for the whole change
 
 - **Review only:** use just the independent `reviewer` under [agent-workflow](../agent-workflow/SKILL.md) and return findings without repairs.
 - **Team:** required for requested multi-agent work, substantial cross-module coordination, or material impact on authorization, external side effects, persistence/recovery, timeouts or required CI coverage. Even one line may qualify. Follow [agent-workflow](../agent-workflow/SKILL.md) through independent review and acceptance.
-- **Direct:** for mechanical edits, routine maintenance and localized changes with straightforward validation when no team trigger applies. The main agent implements and verifies. Use [TDD](../tdd/SKILL.md) for behavior changes and [validation responsibilities](../agent-workflow/references/execution.md#validation-responsibilities) for evidence. If the route is unclear, resolve it before writing.
+- **Direct:** for mechanical edits, routine maintenance and localized changes with straightforward validation when no team trigger applies. The main agent implements and verifies. Follow [TDD](../tdd/SKILL.md) for behavior changes and refactors. Apply the [validation responsibilities](../agent-workflow/references/execution.md#validation-responsibilities) for evidence. If the route is unclear, resolve it before writing.
 
 For delegated work, the main agent [creates subagents dynamically through the harness](../agent-workflow/SKILL.md#runtime-controls). Direct execution and discussion start none. Use [task-specific methods](../agent-workflow/references/task-methods.md) only for the relevant stack and risk. An implementation request covers required roles only where delegation is permitted. If a required capability, permission, isolation control or check is unavailable, report the blocker; do not silently replace independent review with self-review.
+
+## Choose evidence before editing
+
+For direct and team work, identify the check and any baseline needed before changing code. Use the project's existing procedures. Select [verification methods](../agent-workflow/references/verification.md) for bugs, refactors, performance claims, downstream compatibility risks or checks against a running system. Include the relevant checks in team assignments. Mechanical edits need only the applicable fact or patch checks.
 
 ## Verify in the PR
 

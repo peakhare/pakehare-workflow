@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0 — Verification by task
+
+- Added [verification methods](skills/agent-workflow/references/verification.md) for bug fixes, refactors, performance comparisons, downstream compatibility and running systems. Select relevant checks before editing and use the same evidence during review.
+- Clarified read-only investigations and how to resume interrupted work. The project profile can link reusable verification procedures.
+- The 18 skill names, installation layout, execution modes and delivery states remain unchanged. Adopt the updated skills and references from the same pin. Existing projects can keep their profiles and templates. The installer still verifies the original pin without upgrading in place.
+
 ## 0.5.0 — Issue refinement
 
 - Added the [readiness check](skills/workflow-bootstrap/SKILL.md#check-issue-readiness) and the on-demand `issue-refinement` skill. Readiness applies to each outcome, including gaps discovered during implementation. It does not grant permission or require new tracker states.
