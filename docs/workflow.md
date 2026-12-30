@@ -4,6 +4,12 @@ Start with [workflow-bootstrap](../skills/workflow-bootstrap/SKILL.md). Check th
 
 For an explanation alone, trace the code and report the supporting evidence and remaining uncertainty. For example, “Why does this request return 400?” calls for an explanation. “Fix the incorrect 400” starts the delivery workflow. “Check this patch against the issue” calls for independent review.
 
+## Resolve technical uncertainty
+
+If a technical fact would change the design, [test that assumption](../skills/codebase-design/references/alternatives.md#test-a-design-assumption) before asking the owner to choose. For example, send the same response with and without a new field to a supported older client. Check what it actually decodes. A successful read can rule out a workaround for that version. The owner still decides which versions to support.
+
+A prototype request ends with the result, recommendation and limits. An authorized implementation still needs its own verification.
+
 ## Define what counts as done
 
 For a feature or bug fix, find the matching issue first. Reuse it or, if none exists, create one under the project's rules and permissions. When starting or resuming work, check the latest issue body, acceptance criteria, and linked task status. If required issue access is missing, provide a draft and report the blocker. Do not start dependent work from a chat summary.
@@ -26,16 +32,18 @@ Maintain each fact in one place. If a secondary tracker is required, link both w
 ## Choose the execution mode
 
 - **Direct:** The main agent implements and verifies a mechanical edit or a localized change with clear behavior and straightforward checks, provided no team trigger applies. For a bug, reproduce the failure before fixing it.
-- **Team:** Use this mode when the user requests multiple agents, the work requires substantial coordination across modules, or the change materially affects authorization, external side effects, persistence or recovery, timeouts, or required CI coverage. The main agent assigns write boundaries and owns final acceptance. The implementer provides development evidence. An independent, read-only reviewer compares the complete candidate against a fixed baseline and checks both the contract and project standards. Recheck affected behavior after repairs.
+- **Team:** Use this mode when the user requests multi-agent delivery, the work requires substantial coordination across modules, or the change materially affects authorization, external side effects, persistence or recovery, timeouts, or required CI coverage. The main agent assigns write boundaries and owns final acceptance. The implementer provides development evidence. An independent, read-only reviewer compares the complete candidate against a fixed baseline and checks both the contract and project standards. Recheck affected behavior after repairs.
 - **Review only:** Assign only an independent reviewer. Return findings without repairs or publication.
 
-Discussion alone does not start a team.
+The main agent answers a request for a second opinion by default. If you authorize a separate adviser, the main agent checks that advice against original sources. Consultation alone does not start team delivery or count as independent review.
 
 ## Create subagents on demand
 
-`implementer`, `reviewer`, and `oracle` describe responsibilities, not preregistered roles. The main agent uses the [current harness's subagent controls](../skills/agent-workflow/SKILL.md#runtime-controls) to create each subagent when needed. Supply the task scope, original sources, absolute skill paths, permission limits, and expected results. Direct work and discussion use no subagents.
+`implementer`, `reviewer`, and `oracle` describe responsibilities, not preregistered roles. The main agent uses the [current harness's subagent controls](../skills/agent-workflow/SKILL.md#runtime-controls) to create each subagent when needed. Supply the task scope, original sources, absolute skill paths, permission limits, and expected results. Direct implementation and ordinary discussion use no subagents.
 
-For team work, start the implementer first. Once the candidate is stable, start a separate reviewer. Resume the same implementer for repairs and the same reviewer for follow-up review, sending only what changed. For review-only work, start just the reviewer. Use a read-only technical adviser only for a distinct technical question and only when authorized.
+For team work, start the implementer first. Once the candidate is stable, start a separate reviewer. Resume them for focused follow-up when possible. If one becomes unavailable or loses essential context, [hand off the work](../skills/agent-workflow/references/execution.md#context-boundaries) with the original scope, updated decisions and evidence. A replacement reviewer needs the same isolation and comparison baseline. For review-only work, start just the reviewer.
+
+Separate worktrees can still share a test database or service port. Give independent runs their own resources where possible. If two tests reset the same database, run them in sequence. Check interactions again once the changes are combined.
 
 The reviewer must start with no inherited conversation from the main agent or implementer and remain read-only. A role name or prompt cannot enforce those controls. If the harness lacks a required capability, report the blocker. Do not change the harness configuration or pass off self-review as independent review.
 
@@ -56,8 +64,12 @@ Identify the candidate version, environment, and inputs for each check. A test w
 
 The main agent merges only verified changes into the current Spec and preserves valid constraints added by concurrent work. Restoring an existing guarantee usually needs no Spec edit. In team mode, review the final documentation changes too.
 
+## Handle PR feedback and closeout
+
+When asked about [review comments](../skills/code-review/references/feedback.md), check each claim against the current PR. For example, a fix in the local worktree can leave the reported bug on the PR. Give the revision and evidence for each conclusion. A request to assess comments leaves the code and threads unchanged.
+
 Use a closing reference such as `Closes #42` only when merging satisfies every acceptance criterion. If deployment or human acceptance is pending, use an ordinary link. Even after automatic closure, check the actual state of the issue and any linked task. Retry only unfinished actions.
 
-Before handoff, compare the plan with what you learned. If evidence overturned an assumption and future contributors can recognize the same risk, record the trigger, specific check, and supporting evidence. Skip a separate lesson if a regression test or specialist method already covers it.
+Before handoff, [check for lessons](../skills/workflow-bootstrap/SKILL.md#before-handoff). If the same mistake recurs, first look for a way to remove the ambiguity or catch it with a check. Demonstrate the check on a failing example and on the fix. Keep written guidance for decisions that still require judgment.
 
 See the [worked example](../examples/issue-to-pr/README.md) and [trial scenarios](../skills/agent-workflow/references/scenarios.md).

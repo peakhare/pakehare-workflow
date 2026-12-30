@@ -14,12 +14,18 @@ Upstream: [mattpocock/skills](https://github.com/mattpocock/skills/tree/f3fc5632
 
 ## pstack
 
-The [verification methods](verification.md) draw on [pstack](https://github.com/cursor/plugins/tree/af458a9b16b38f5777f6961c27cd628910380dfa/pstack) by Lauren Tan at revision `af458a9b16b38f5777f6961c27cd628910380dfa`. See the [upstream MIT license](PSTACK-UPSTREAM-LICENSE).
+The [verification methods](verification.md), [design comparisons](../../codebase-design/references/alternatives.md) and selected handoff rules draw on [pstack](https://github.com/cursor/plugins/tree/af458a9b16b38f5777f6961c27cd628910380dfa/pstack) by Lauren Tan at revision `af458a9b16b38f5777f6961c27cd628910380dfa`. See the [upstream MIT license](PSTACK-UPSTREAM-LICENSE).
 
 | Upstream method | Local use |
 | --- | --- |
 | `poteto-mode` playbooks for investigation, bug fixes, refactoring, performance and session pickup | Separate explanation from delivery, collect the relevant baseline and check actual progress on resumption. |
-| `principle-attack-the-premise` and `blast-radius` | Test an assumption behind failed repairs or downstream compatibility. |
+| `prototype` playbook and `arena` | Test a consequential technical choice in isolation. Compare options against the same cases and weigh advice against evidence. |
+| `principle-separate-before-serializing-shared-state` | Isolate test resources across concurrent writers and sequence conflicting operations. |
+| `principle-minimize-reader-load` and `principle-subtract-before-you-add` | Remove abandoned changes before handoff and keep specialist routing in one index. |
+| `principle-fix-root-causes`, `no-comments`, `principle-attack-the-premise` and `blast-radius` | Locate the broken invariant, examine suppressions, check similar paths and test assumptions behind failed repairs or downstream compatibility. |
+| `poteto-mode` handoffs and `principle-guard-the-context-window` | Send concise evidence and accessible references. Retain useful context for follow-up and recover it when replacing an agent. |
+| `babysit` playbook and `bugbot-triage` | Verify [PR feedback](../../code-review/references/feedback.md) against the current revision. Keep external actions separately authorized. |
+| `correct` and `principle-encode-lessons-in-structure` | Prove that checks catch recurring mistakes before retiring duplicate guidance. |
 | `benchmark-checklist` and `create-verification-skill` | Check completed work, comparable measurements and reproducible user actions. Projects own commands, environments and thresholds. |
 
 These methods fit the existing execution modes. They introduce no model selection, required plugin, automatic publishing or new approval stage.

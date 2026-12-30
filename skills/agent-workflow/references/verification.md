@@ -6,8 +6,9 @@ Use only the sections that match the claim. Combine them when needed. For exampl
 
 1. Run the reported trigger at the affected interface. Record the input, starting state, expected result and actual failure. Narrow the case only while it still reproduces the symptom. If it disappears, isolate the missing condition before changing the product.
 2. Locate the first point where the observed path diverges from the expected one. If several causes fit, choose a check whose result distinguishes them. For example, inspect what the reader returned before changing how a failure becomes an HTTP response.
-3. When two attempts based on the same assumption fail the same check, state the assumption and test it directly before another attempt. Remove only your own changes that depended on a disproved explanation. With no testable next step, [report the blocker](execution.md#issues-and-recovery).
-4. After the focused regression test passes, replay the original trigger under equivalent conditions. Check the result and relevant side effects. One run can cover both checks if it exercises the original path.
+3. Decide whether the triggering state is valid at that boundary. Handle legitimate failures there. If an earlier step violated an invariant, fix it within scope and check other affected paths for the same cause. Keep required boundary checks. Report related defects outside the authorized scope separately.
+4. When two attempts based on the same assumption fail the same check, state the assumption and test it directly before another attempt. Remove only your own changes that depended on a disproved explanation. With no testable next step, [report the blocker](execution.md#issues-and-recovery).
+5. After the focused regression test passes, replay the original trigger under equivalent conditions. Check the result and relevant side effects. One run can cover both checks if it exercises the original path.
 
 ## Preserve behavior during a refactor
 

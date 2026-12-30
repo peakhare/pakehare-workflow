@@ -6,13 +6,15 @@ This reference owns handoff, evidence and recovery details. The workflow owns pr
 
 Resolve skill files from the actual project collection and supply readable absolute paths. An implementer receives tdd; a reviewer receives code-review and any writing-skill paths its assigned review requires. Each subagent reads its assignment, project instructions, applicable skills and original contracts. A name, summary or claim of loading is not a substitute for required text. On an unreadable source, report the path and block affected work; do not install tools or change harness configuration as preflight.
 
-Select task-specific skills through the [task methods navigation](task-methods.md), then hand off their resolved absolute SKILL.md paths and only the applicable reference paths. A Go implementation task typically needs golang-patterns, golang-testing, and error-handling's Go reference; the reviewer additionally receives go-review and silent-failures for corresponding doubts. A SQL migration needs postgres-patterns, database-migrations, and postgres-review; TypeScript errors need only error-handling's TypeScript reference and relevant silent-failure checks. LLM cost or cache paths are conditional on the actual question. Do not pass an entire library merely because it exists. Existing tdd, code-review, and design-writing entry points reach these methods for implementer, reviewer, and oracle roles; they are not new agent roles or automatic dispatch rules.
+For Go, databases, error handling, model costs, caching or output assessment, select [task methods](task-methods.md) by technology and assignment. Supply absolute paths only for applicable skills and references.
 
 ## Context Boundaries
 
-Continue the same implementer where useful and send incremental tasks/results. A new agent receives a focused handoff, with relevant prior investigation when it avoids rediscovery; scope and authorization remain unchanged.
+For related work, resume the current implementer or reviewer with the changed scope, evidence and open findings. Link to accessible files and run artifacts for large diffs or logs. Include the exact revision and relevant output. Verify the recipient can read the sources.
 
-The first `reviewer` starts without inherited parent conversation through the runtime's actual context controls and reads original contracts. Asking it to ignore inherited history is insufficient. Keep it read-only and the candidate stable; checks that write generated files belong to a writer or isolated environment. If required isolation is unavailable, report the review gate unresolved. Follow-up review retains the original baseline, scope and findings while receiving only new diffs/evidence.
+After a disproved assumption, contract change or loss of context, restate the corrected premise and revisit affected conclusions. If the agent is unavailable or cannot recover the current task reliably, transfer ownership through a [recovery checkpoint](#issues-and-recovery). Give the replacement the original brief, current decisions, prior findings and evidence. For repeated failures, [test the shared assumption](verification.md#reproduce-a-bug) before considering replacement.
+
+Every new reviewer, including a replacement, starts with no inherited parent or writer conversation. Verify runtime isolation and read-only access. If either is missing, leave review unresolved. Keep the candidate stable. Assign checks that write files to a writer or an isolated environment. Retain the original baseline and full review scope across handoffs.
 
 ## New Implementer
 
@@ -33,7 +35,7 @@ The reviewer returns findings with sources and evidence, separate Spec/Standards
 
 ## Oracle
 
-Give the specific question, relevant constraints, source locations and applicable methods. Request a read-only comparison of evidence, assumptions, tradeoffs and a recommendation. The oracle does not write files, approve decisions or replace the independent reviewer.
+Give the specific technical question, constraints, source locations and applicable methods. Ask for evidence, a recommendation and what would change it. The main agent checks the advice against original sources and resolves disagreements with a [focused comparison](../../codebase-design/references/alternatives.md) where useful. An adviser stays read-only and cannot approve decisions or replace the independent reviewer.
 
 ## Validation Responsibilities
 

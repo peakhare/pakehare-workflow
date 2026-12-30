@@ -102,19 +102,42 @@ class InstallTests(unittest.TestCase):
             self.assertIn(f"\nname: {skill}\n", (root / skill / "SKILL.md").read_text())
         self.assert_relative_links(root, root.rglob("*.md"))
 
-    def test_verification_methods_reachable_from_installed_skills(self):
+    def test_installed_method_routes(self):
         self.install("--apply")
-        root = self.project / MANIFEST["install"]["skillsRoot"]
-        methods = root / "agent-workflow/references/verification.md"
-        for skill in ("workflow-bootstrap", "tdd", "code-review"):
-            with self.subTest(skill=skill):
-                entry = root / skill / "SKILL.md"
-                targets = {path for path, _ in relative_links(entry)}
-                self.assertIn(methods.resolve(), targets)
+        root = (self.project / MANIFEST["install"]["skillsRoot"]).resolve()
+        refs = root / "agent-workflow/references"
+        routes = {
+            refs / "verification.md": ("workflow-bootstrap", "tdd", "code-review"),
+            root / "code-review/references/feedback.md": ("workflow-bootstrap", "code-review"),
+            refs / "task-methods.md": ("workflow-bootstrap", "design-writing", "tdd", "code-review"),
+            root / "codebase-design/references/alternatives.md": (
+                "workflow-bootstrap", "codebase-design", "design-writing", "issue-refinement"),
+        }
+        for method, skills in routes.items():
+            for skill in skills:
+                with self.subTest(skill=skill, method=method.name):
+                    entry = root / skill / "SKILL.md"
+                    self.assertIn(method, {path for path, _ in relative_links(entry)})
         lock = json.loads((self.project / MANIFEST["lock"]["path"]).read_bytes())
-        for name in ("verification.md", "PSTACK-UPSTREAM-LICENSE"):
-            path = methods.with_name(name)
-            self.assertIn(path.relative_to(self.project).as_posix(), lock["files"])
+        for path in (*routes, refs / "PSTACK-UPSTREAM-LICENSE"):
+            self.assertIn(path.relative_to(self.project.resolve()).as_posix(), lock["files"])
+
+    def test_entry_reaches_skills_without_attribution_or_trials(self):
+        self.install("--apply")
+        root = (self.project / MANIFEST["install"]["skillsRoot"]).resolve()
+        notes = {"sources.md", "ecc-sources.md", "scenarios.md"}
+        pending = {root / "workflow-bootstrap/SKILL.md"}
+        visited = set()
+        while pending:
+            doc = pending.pop()
+            visited.add(doc)
+            for target, _ in relative_links(doc):
+                if (target.is_relative_to(root) and target.suffix == ".md"
+                        and target.name not in notes and target not in visited):
+                    pending.add(target)
+        missing = [skill for skill in MANIFEST["skills"]
+                   if root / skill / "SKILL.md" not in visited]
+        self.assertEqual(missing, [], "Skills missing a route from workflow-bootstrap")
 
     def test_repository_documentation_links(self):
         self.assert_relative_links(ROOT, ROOT.glob("*.md"))

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0 — Design decisions and review feedback
+
+- Added [focused experiments](skills/codebase-design/references/alternatives.md) for technical uncertainty and [PR feedback checks](skills/code-review/references/feedback.md) against the current revision. Advice and feedback alone grant no authority to implement, publish or resolve threads.
+- Clarified how to trace invalid state, remove abandoned changes, isolate parallel checks and recover lost review context. The [specialist index](skills/agent-workflow/references/task-methods.md) now distinguishes PostgreSQL from other database engines.
+- Adopt the updated skills and references together from the same pin. The 18 skill names, installation layout, project profile, templates and delivery states are unchanged. Existing installations stay pinned.
+
 ## 0.6.0 — Verification by task
 
 - Added [verification methods](skills/agent-workflow/references/verification.md) for bug fixes, refactors, performance comparisons, downstream compatibility and running systems. Select relevant checks before editing and use the same evidence during review.

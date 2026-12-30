@@ -16,6 +16,8 @@ When a module interface itself needs design, use [design-writing](../design-writ
 
 Tests detect broken behavior and survive internal refactors. Use contract-derived expectations from the issue and the current Spec, not implementation-derived values. Read [test examples](tests.md) before tests and [mocking rules](mocking.md) for substitution. Keep runner/fixture repairs within scope and explain them; return changed expected semantics to the main agent.
 
+For Go, database, error handling, model cost or caching work, select the relevant [task methods](../agent-workflow/references/task-methods.md) before implementation. Use that index for Go build, vet or lint failures.
+
 Before editing, use the matching [verification methods](../agent-workflow/references/verification.md) for bug diagnosis and replay, refactor baselines, performance comparisons, downstream impact or running-system checks. For preserved behavior, record the before and after comparison and explain what regression the check detects. For new behavior and bug fixes, use the cycle below.
 
 ## Each Behavior Slice
@@ -28,9 +30,9 @@ One test focuses on one behavior and may contain multiple assertions jointly des
 
 Important invariants are checked at each affected public writer, reader or decoder, including alternate-entry bypasses, not only the normal path. Use mechanical validation or a short mapping of key facts to authoritative sources for behavior-preserving documentation, configuration, and packaging tasks. Normative lists, versions, and identifiers need precise source locations; ordinary descriptions do not require sentence-by-sentence fact tables.
 
-## Task-specific Implementation Methods
+## Check the change before handoff
 
-For Go implementation, read [golang-patterns](../golang-patterns/SKILL.md) and, when adding or changing Go tests, [golang-testing](../golang-testing/SKILL.md). Error propagation and cancellation work uses the matching language reference in [error-handling](../error-handling/SKILL.md); suspected swallowed failures use [silent-failures](../code-review/references/silent-failures.md). SQL/schema work uses [postgres-patterns](../postgres-patterns/SKILL.md), and migrations additionally use [database-migrations](../database-migrations/SKILL.md), preserving the application's existing deployment contract. A concrete Go build, vet, or lint failure uses [go-build-recovery](references/go-build-recovery.md). These are methods for the implementer, not new roles, automatic commands, or extra phases; they do not replace the slice order above. Load LLM cost or cache skills only for an actual cost or cache task via [task methods](../agent-workflow/references/task-methods.md).
+Read your diff against the agreed behavior. Remove your temporary diagnostics, abandoned approaches and speculative branches. Keep guards for reachable failures, existing compatibility promises and project constraints. When simplifying a wrapper, check whether it owns a rule that would otherwise spread to callers. Rerun affected checks after edits.
 
 ## Validation and Handoff
 

@@ -49,6 +49,6 @@ All harnesses use the same `.agents/skills/` directory. The workflow does not in
 
 Specialist skills provide methods without requiring particular tools. For example:
 
-- If the project uses Atlas, goose, golang-migrate, or Flyway, name it in the profile. Follow the project's actual migration rules.
+- Identify the database engine and migration tool in the profile. The shared migration methods cover PostgreSQL. A project using another engine should follow that engine's rules for locking, transactions and recovery.
 - The project owns its LLM provider configuration and SDK integration. Shared skills explain how to measure token usage, set budgets, and compare caching strategies.
 - A Python or frontend task with no Go component does not need `golang-patterns`. Load specialist skills only when the task calls for them.

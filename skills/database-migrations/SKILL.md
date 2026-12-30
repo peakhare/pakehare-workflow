@@ -6,7 +6,7 @@ license: MIT
 
 # Database Migration Patterns
 
-Use this skill when designing schema changes, adding indexes, planning data backfills, or evaluating migration safety. Adhere to the project's existing migration tools and deployment contracts before applying generic strategies. This skill does not execute production DDL or start agents.
+Use this skill only for PostgreSQL schema changes, indexes, data backfills and migration safety. For other engines, use the project's engine-specific guidance. Adhere to the project's existing migration tools and deployment contracts before applying generic strategies. This skill does not execute production DDL or start agents.
 
 ## Project Deployment Contracts Take Precedence
 

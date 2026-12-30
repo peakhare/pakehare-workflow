@@ -96,6 +96,6 @@ Read the complete affected requirement area and check:
 - Proposed, agreed, implemented and evaluated claims are distinguishable; implementation facts have not silently become product approval.
 - The document has enough substance to guide design, without duplicating detailed Spec/Design/operating content or adding unrequested capabilities.
 
-Use existing link/patch checks; they do not establish requirement correctness. In team execution, the existing independent reviewer inspects changed PRD content; later PRD synchronization returns to the same reviewer for focused review. Ordinary PRD work does not automatically start a team. Approval and scope changes follow the issue decision; faithful organization and synchronization do not add an approval stage.
+Use existing link/patch checks; they do not establish requirement correctness. In team execution, include changed PRD content in independent review and send later synchronization for [focused follow-up](../agent-workflow/references/execution.md#context-boundaries). Ordinary PRD work does not automatically start a team. Approval and scope changes follow the issue decision; faithful organization and synchronization do not add an approval stage.
 
 Complete when the affected product requirements are coherent and consequential gaps are explicit. Return scope changes or preservation, sources, unresolved decisions and actual checks in the existing response/handoff. No extra report, generator, keyword lint or mandatory scoring is needed.

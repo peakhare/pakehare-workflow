@@ -37,6 +37,6 @@ This is the structural-analysis specialist selected by [design-writing](../desig
 - Add abstractions only for real variants, necessary isolation, or explicit boundary constraints. Production and test adapters can establish a genuine need; do not add ports for imagined future capabilities.
 - Inject dependencies at system boundaries; avoid constructing irreplaceable clients inside business logic. Prefer returning results from pure computation and concentrate necessary side effects under explicit owners.
 
-For dependency isolation or merging shallow modules, read [dependencies and testing](references/dependencies.md). When the user needs comparison of substantially different interfaces, read [alternative comparison](references/alternatives.md); do not start multiple agents by default.
+For dependency isolation or merging shallow modules, read [dependencies and testing](references/dependencies.md). For an uncertain technical premise or consequential competing interfaces, use [alternative comparison](references/alternatives.md).
 
 Return structural findings to the calling design-writing step without restarting it. For standalone work that needs document creation or synchronization, use [design-writing](../design-writing/SKILL.md)'s document steps. See [sources](../agent-workflow/references/sources.md).

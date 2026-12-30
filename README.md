@@ -34,10 +34,11 @@ The managed block in `AGENTS.md` points to the project profile (`.agents/project
 
 - [workflow-bootstrap](skills/workflow-bootstrap/SKILL.md) guides decisions, selects the execution mode, and explains where to record evidence and what to check before handoff. Use the [issue outline](skills/workflow-bootstrap/references/issue.md) and [PR outline](skills/workflow-bootstrap/references/pull-request.md) as needed without replacing project templates.
 - [issue-refinement](skills/issue-refinement/SKILL.md) helps when the issue leaves the intended result or acceptance unclear. The agent checks existing evidence first and asks the owner only about decisions that still matter. A short bug report backed by the Spec can go straight to implementation when authorized.
-- [agent-workflow](skills/agent-workflow/SKILL.md) coordinates team handoffs, independent review, repairs, and acceptance. [tdd](skills/tdd/SKILL.md) verifies one behavior at a time. [code-review](skills/code-review/SKILL.md) reports contract compliance and project standards separately.
+- For a technical choice that depends on an unknown fact, [test the assumption](skills/codebase-design/references/alternatives.md#test-a-design-assumption) before committing to a design. A prototype can inform the choice without becoming part of the delivery.
+- [agent-workflow](skills/agent-workflow/SKILL.md) coordinates team handoffs, independent review, repairs, and acceptance. [tdd](skills/tdd/SKILL.md) verifies one behavior at a time. [code-review](skills/code-review/SKILL.md) reports contract compliance and project standards separately. For existing [PR feedback](skills/code-review/references/feedback.md), check each claim against the current PR revision.
 - [prd-writing](skills/prd-writing/SKILL.md), [spec-writing](skills/spec-writing/SKILL.md), and [design-writing](skills/design-writing/SKILL.md) cover product requirements, observable behavior, and technical design. Use [grilling](skills/grilling/SKILL.md), [domain-modeling](skills/domain-modeling/SKILL.md), and [codebase-design](skills/codebase-design/SKILL.md) when needed. Not every change needs a full set of documents.
 - The [verification guide](skills/agent-workflow/references/verification.md) explains what to capture before a fix, refactor or optimization, how to test downstream compatibility and how to check a running system.
-- The [task-specific methods](skills/agent-workflow/references/task-methods.md) cover Go, PostgreSQL, migrations, error handling, model costs, and prompt caching. Use only the methods relevant to the project and task.
+- The [task-specific methods](skills/agent-workflow/references/task-methods.md) cover Go, PostgreSQL queries and migrations, error handling, model costs, prompt caching and output evaluation. Use only the methods relevant to the project and task.
 
 See the [workflow guide](docs/workflow.md), [customization guide](docs/customization.md), and [worked example: request body limits](examples/issue-to-pr/README.md).
 
@@ -49,4 +50,4 @@ The [distribution manifest](distribution.json) lists 18 skills and the optional 
 python3 -B -m unittest discover -s tests -v
 ```
 
-The tests check distribution contents, links, templates, and installer behavior. They cannot establish whether a harness loaded the skills or completed an independent review.
+The tests check distribution contents, skill reachability from the workflow entry, links, templates and installer behavior. They cannot establish whether a harness loaded the skills or completed an independent review.
