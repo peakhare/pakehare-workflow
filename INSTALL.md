@@ -1,4 +1,6 @@
-# Install the issue-driven workflow
+# Install or upgrade the issue-driven workflow
+
+For a project with `.agents/workflow.lock.json`, see [Upgrade an existing installation](#upgrade-an-existing-installation).
 
 Before installing, confirm the target project root, the pinned workflow commit, and where you may write. Installation does not authorize creating tracker items, committing, pushing, deploying, installing plugins, or modifying application code or CI. Do not request application credentials for installation.
 
@@ -29,7 +31,7 @@ On first installation, the script creates new files, appends the [managed block]
 - The [issue template](skills/workflow-bootstrap/references/issue.md) at `.github/ISSUE_TEMPLATE/delivery.md`.
 - The [PR template](skills/workflow-bootstrap/references/pull-request.md) at `.github/pull_request_template.md`.
 
-If installation stops midway, preserve the files and inspect the differences. Do not delete the entire directory and retry. The installer verifies an existing installation only with the same commit and options. It does not upgrade in place.
+Without `--upgrade`, the installer verifies an existing installation only at the original commit with the same options. If a write fails, see [Recovery](#recovery).
 
 ### Manual installation
 
@@ -43,9 +45,9 @@ If you cannot run the script or the project uses a different agent entry file:
 
 The installer leaves project-specific settings blank. Fill in `.agents/project-workflow.md` using project sources, preferably by linking to existing instructions. Mark missing information as unknown or pending confirmation. Never guess commands or treat a missing entry as authorization.
 
-1. **Tracking:** Record the issue platform, assignment rules, types, labels, and creation permissions, plus the PR template and issue closure criteria. If the project requires a linked task, document two-way links, status transitions, and how to verify them. If required issue permissions are missing, provide a draft and report the blocker. Do not substitute another document for an issue.
-2. **Documentation and checks:** Locate product goals, current behavior, designs, architecture decision records (ADRs), terminology, and lessons learned. Do not create empty documents. Record actual commands, working directories, dependencies, and which checks must run.
-3. **Permissions and runtime:** Record branch policies, delegation and publication limits, and human acceptance requirements. The current harness [creates subagents on demand](skills/agent-workflow/SKILL.md#runtime-controls) during task execution. Record only confirmed capabilities as available. Mark the rest as `Unverified`. Installation itself does not start subagents.
+1. **Tracking.** Record issue and PR rules, permissions, linked tasks and closure criteria. Keep the default issue requirement unless the project explicitly permits the [limited bug-fix exception](skills/workflow-bootstrap/SKILL.md#decide-in-the-issue). Missing access never grants an exception.
+2. **Documentation and checks.** Locate existing requirements, behavior, designs, decisions and lessons. Record real commands, prerequisites and required coverage. Leave project-owned lessons in place. Create no empty documents.
+3. **Permissions and runtime.** Record delegation, branch, publication and acceptance rules. Consult the [read-only review guide](docs/read-only-review.md) in this checkout. Record an approved launch method, version and evidence in the project profile only after verifying the [runtime controls](skills/agent-workflow/SKILL.md#runtime-controls). Leave unknown capabilities marked `Unverified`. The guide stays upstream. Installation launches no agents.
 
 ## 4. Verify the installation and try a task
 
@@ -59,6 +61,40 @@ Check the installation record at `.agents/workflow.lock.json`. For a manual inst
 
 The project owns the profile and everything outside the managed block in the entry file. For a scripted installation, repeat the command with the same arguments. Expect no file changes. For either installation method, check relative links, confirm there is exactly one managed block, and inspect project customizations and templates.
 
-File checks cannot establish that the harness follows the instructions or isolates agents. Reload skills as required by the harness. Once authorized, use the [trial scenarios](skills/agent-workflow/references/scenarios.md) to check on-demand subagent creation and verify that the first independent review starts with a fresh context and stays read-only.
+Reload skills as required. Once authorized, use the [core scenarios](skills/agent-workflow/references/scenarios.md#core-trials) to check behavior. Verify the reviewer's actual tool access and fresh context separately before counting an independent review.
 
 Report the version and commit, skill count, selected templates, actual changes, check results, remaining unknowns, and actions not taken. Distinguish **files installed** from **runtime controls verified**.
+
+## Upgrade an existing installation
+
+Use the installer from the **new** trusted checkout (0.8.0 or later). The installed commit must be available locally as an ancestor of the new pin. The same pin runs verification. This works with the standard layout and lock from 0.3.0 onward, including installations that recorded the previous repository URL. A missing lock, older playbook layout or custom entry path requires manual reconciliation.
+
+Run these commands from the target project. Keep a recoverable copy of the project and stop other writers while applying changes.
+
+```bash
+workflow=/absolute/path/to/agent-coding-workflow
+pin='<verified new full commit SHA>'
+python3 "$workflow/scripts/install.py" "$PWD" --commit "$pin" --upgrade
+# Review the old and new pins, template ownership and every create, update and removal.
+python3 "$workflow/scripts/install.py" "$PWD" --commit "$pin" --upgrade --apply
+python3 "$workflow/scripts/install.py" "$PWD" --commit "$pin" --upgrade
+```
+
+The preview writes nothing. The installer reconstructs the old distribution from Git, compares the lock and installed bytes with that distribution, and checks new paths for conflicts. It reads both commits locally and never runs the old installer. The apply command repeats those checks.
+
+| Project content | Upgrade behavior |
+| --- | --- |
+| Managed skills and references | Add new files, replace unchanged old copies and remove retired files only when they match the old pin. Preserve unrelated files and remove only empty folders left by retired skill files. |
+| `AGENTS.md` | Replace the single intact managed block. Preserve all surrounding bytes. |
+| `.agents/project-workflow.md` | Preserve as written. If the profile template changed, compare it with the [new defaults](templates/project-workflow.md) and adopt relevant settings separately. |
+| GitHub templates | Omit `--github-templates`. The old record determines whether to upgrade managed templates or leave project templates alone. An upgrade cannot opt a project in. |
+| Legacy 0.3.0 role files | Leave in place under project ownership. The new lock no longer tracks them. Check delegation capabilities separately. |
+| `.agents/workflow.lock.json` | Write the new pin and digests last. Even two commits at the same version can have different pins. |
+
+Expect `Already installed; no changes.` on the final run. Review the project diff and [reload the skills](#4-verify-the-installation-and-try-a-task). When moving to 0.9.0, check local instructions for calls to the retired `grilling` skill and use `issue-refinement` instead. Review the optional profile fields for issue policy, lessons and verified review methods. Upgrading grants no additional permissions.
+
+### Recovery
+
+- **Preflight failed.** No files changed. For missing history, use a checkout containing both commits and their ancestry. For a changed or missing managed file, save local work first. Compare it with the recorded commit, move intentional customizations into project-owned files where appropriate, then restore the verified old copy before retrying. Resolve new path collisions explicitly. Never edit lock hashes to bypass a conflict.
+- **Write failed.** The installer backs up each file it replaces or removes and attempts to undo changes on write errors. After rollback, inspect the project and preview again.
+- **Interrupted process or incomplete rollback.** A forced stop can leave a partial installation. Preserve any `.workflow-*` staging directory in the project root. Compare its `before/` files, the project backup and the recorded pin. Restore the affected paths and original lock together, preserving local work. Verify the original installation before retrying. Keep staging files out of commits.

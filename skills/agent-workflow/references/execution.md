@@ -1,75 +1,29 @@
-# Execution Handoff
+# Execution handoff
 
-This reference owns handoff, evidence and recovery details. The workflow owns progression; tdd, code-review and writing skills own their specialist methods. Use the issue and runtime handoffs rather than extra ledgers.
+Give each agent the goal, permitted actions, repository and workspace, original sources, expected return and accessible evidence. Supply readable absolute paths to the assigned skills and only the applicable [specialist references](task-methods.md). Report any missing required source. Keep large logs in redacted artifacts and identify machine-local files.
 
-## Skill Paths
+## Implementer
 
-Resolve skill files from the actual project collection and supply readable absolute paths. An implementer receives tdd; a reviewer receives code-review and any writing-skill paths its assigned review requires. Each subagent reads its assignment, project instructions, applicable skills and original contracts. A name, summary or claim of loading is not a substitute for required text. On an unreadable source, report the path and block affected work; do not install tools or change harness configuration as preflight.
-
-For Go, databases, error handling, model costs, caching or output assessment, select [task methods](task-methods.md) by technology and assignment. Supply absolute paths only for applicable skills and references.
-
-## Context Boundaries
-
-For related work, resume the current implementer or reviewer with the changed scope, evidence and open findings. Link to accessible files and run artifacts for large diffs or logs. Include the exact revision and relevant output. Verify the recipient can read the sources.
-
-After a disproved assumption, contract change or loss of context, restate the corrected premise and revisit affected conclusions. If the agent is unavailable or cannot recover the current task reliably, transfer ownership through a [recovery checkpoint](#issues-and-recovery). Give the replacement the original brief, current decisions, prior findings and evidence. For repeated failures, [test the shared assumption](verification.md#reproduce-a-bug) before considering replacement.
-
-Every new reviewer, including a replacement, starts with no inherited parent or writer conversation. Verify runtime isolation and read-only access. If either is missing, leave review unresolved. Keep the candidate stable. Assign checks that write files to a writer or an isolated environment. Retain the original baseline and full review scope across handoffs.
-
-## New Implementer
-
-Provide only what the assigned task needs:
-
-- Goal, completion conditions, dependencies and required validation. For [task-specific evidence](verification.md), include the relevant interface, any pre-change checks and available project procedures.
-- Repo/worktree, fixed delivery baseline, allowed write scope and current write owner.
-- Issue link, decision and acceptance criteria for tracked work, applicable proposed contract/PRD/Design and relevant current/source clauses, with approval basis.
-- Absolute tdd path, necessary code pointers and existing evidence location.
-
-Return implemented outcomes, changed scope, actual commands/results, proof limits and unresolved gaps. Detailed red/green evidence stays in runtime artifacts. Local choices are the implementer's; consequential contract changes return to the main agent.
+Supply the approved outcome, relevant contracts and issue when tracked, fixed baseline, write boundaries, dependencies, pre-change checks and the [TDD](../../tdd/SKILL.md) path. Return changed scope, results and remaining gaps. Leave local implementation choices with the writer.
 
 ## Reviewer
 
-Provide the original issue and approval sources for tracked work, applicable contracts and preserved current guarantees, fixed comparison baseline, final candidate and complete changed scope (including commits, uncommitted changes and relevant untracked files). Include implementer evidence as claims, specific doubts and the absolute code-review path, plus conditional writing-skill paths. Identify target contracts versus final main-document merge diffs.
+Supply original requirements, approvals, project standards, relevant lessons, applicable writing skills and [code review](../../code-review/SKILL.md). Identify the fixed base and stable candidate. Include committed, staged, unstaged, deleted and relevant untracked paths. For a separate checkout, verify it contains the complete candidate. If shell access is unavailable, provide a readable comparison and the actual source files.
 
-The reviewer returns findings with sources and evidence, separate Spec/Standards conclusions under code-review, and pending closeout obligations. Continuation sends affected diffs, original unresolved findings and new evidence; it does not erase the baseline-to-candidate review scope. Passing review does not establish main-agent acceptance.
+Request separate contract and standards conclusions, evidence for each finding and pending closeout obligations. Route checks that generate files to the writer or an authorized isolated environment.
 
 ## Oracle
 
-Give the specific technical question, constraints, source locations and applicable methods. Ask for evidence, a recommendation and what would change it. The main agent checks the advice against original sources and resolves disagreements with a [focused comparison](../../codebase-design/references/alternatives.md) where useful. An adviser stays read-only and cannot approve decisions or replace the independent reviewer.
+For a specific authorized technical question, request evidence, options, a recommendation and its limits. The main agent checks the advice against original sources and uses a [focused comparison](../../codebase-design/references/alternatives.md) to resolve disagreements. Advice cannot approve a decision or replace independent review.
 
-## Validation Responsibilities
+## Context boundaries
 
-Assign each required check against the issue's acceptance criteria (or the explicit scope of an incidental chore). In direct execution the main agent owns development proof and final validation. Explicit project and delivery commitments take precedence; each required check has an owner and result before acceptance.
+Apply [runtime controls](../SKILL.md#runtime-controls) to every launch. For focused follow-up, resume the same agent where possible with changed decisions, affected diffs, evidence and unresolved findings. Retain the original baseline and full review obligation. Revisit conclusions that relied on changed assumptions.
 
-| Role | Responsibility |
-| --- | --- |
-| implementer | TDD, affected-package/static checks and real-boundary proof required for task delivery |
-| reviewer | Independently inspect contracts, complete changes and evidence; reproduce concrete doubts with focused checks rather than rerunning every suite by default |
-| Main agent | Check handoff completeness and evidence applicability, perform the delivery's required final validation and closeout |
+If the agent is unavailable or cannot recover the task reliably, give a replacement the original brief and a checkpoint. Transfer ownership explicitly. Repeated failures call for [testing the shared assumption](verification.md#reproduce-a-bug) before replacing a writer.
 
-Evidence must answer: which candidate was checked, what actually ran and resulted, what it proves and what remains unproven. A fixed commit is adequate for a stable committed candidate; dirty trees need reliable content identity covering relevant untracked inputs. Reuse adequate existing runner/handoff records. Record dependent binaries, versions or external configuration when material; a source hash alone proves neither equivalent runtime inputs nor correct behavior. No snapshot per role or mandatory JSON report is required.
+## Issues and recovery
 
-Changed implementation invalidates affected behavior checks and review. Changed tests/runners/dependencies/build/environment inputs require reassessing coverage and rerunning affected proof. Faithful document merging needs source/meaning comparison, affected-reference/patch inspection and focused review of final merge diffs; it does not require unrelated implementation reruns unless consumed inputs or semantics changed. With uncertain impact or doubtful evidence, expand validation to resolve the actual concern. Retained results keep their original candidate labels rather than pretending to be new runs.
-
-Check cheap environment and fixture prerequisites before expensive runs; sequence competing resource-heavy checks. Never weaken behavioral deadlines to fit a runner timeout. Investigate reported baseline failures, establish their scope and cause, and keep them visible without automatically expanding task scope.
-
-No quota reduces required checks. No role repeats full validation solely to demonstrate activity.
-
-## Issues and Recovery
-
-| Issue | Main-agent action |
-| --- | --- |
-| Settled requirement violated | Send a defect to implementer; validate and review the repair |
-| Goal, scope or target behavior is missing or conflicting | Return the affected outcome to [issue refinement](../../issue-refinement/SKILL.md) before dependent work |
-| Consequential structure must change | Coordinate the affected design and required decision |
-| Local implementation choice | Leave it with implementer |
-| Delivery/acceptance scope changes | Update the issue decision and confirm affected scope; never hide partial delivery |
-| No useful next hypothesis, or a dispute needs a user decision | Preserve attempts/evidence and report the specific decision/blocker; new evidence may justify continuation |
-| Required check failed or unavailable | Keep acceptance blocked, report actual result and owner, and resolve or obtain an authorized exception |
-| Agent, tool or isolation failure | Preserve work and partial results, report the failed action and use only recovery methods already authorized; no silent role/model/method substitution |
-
-Do not infer failure from a healthy long-running check. Preserve delegated scope and authorized runtime settings; publishing and destructive cleanup remain separately authorized. Preserve evidence through review, acceptance and recovery, and redact sensitive values.
-
-When pausing, replacing an agent or integrating parallel work, leave a short checkpoint in the handoff. Include the repository and worktree, write owner, completed and pending work, candidate, evidence, unresolved findings and next action. For routine continuation, send only changes.
-
-On resumption, compare the checkpoint with the actual tree, active writers and latest decisions. If the checkpoint is missing, reconstruct it from those sources. Check which evidence still applies under [validation responsibilities](#validation-responsibilities). Inspect the result of any uncertain action before retrying it. Transfer write ownership explicitly. Each worktree has one writer and stays unchanged during read-only review.
+- While pausing, integrating or changing writers, record the current workspace, owner, candidate, completed and pending work, evidence, findings and next action in the handoff. Keep one writer per workspace and freeze it during review.
+- On resumption, compare the checkpoint with the actual tree, active writers and latest decisions. Reconstruct missing context from original sources. Inspect uncertain actions before retrying and [reassess affected evidence](verification.md#validation-responsibilities).
+- For a failed check, missing control or stalled repair, preserve work and report the actual result, owner and next viable step. A healthy long-running check can continue. Keep scope, permissions and runtime restrictions intact.

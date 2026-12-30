@@ -8,7 +8,7 @@ license: MIT
 
 Read original contracts and current code. One reviewer reports each axis separately. This skill starts no agents and modifies no project files.
 
-For existing human or automated [PR feedback](references/feedback.md), check the claims against the current PR. Stop there for feedback alone. For a full review, apply [context boundaries](../agent-workflow/references/execution.md#context-boundaries) and cover the entire candidate.
+For [PR feedback](references/feedback.md), check each claim against the current PR. Stop there for feedback alone. For formal review, apply [runtime controls](../agent-workflow/SKILL.md#runtime-controls) and inspect the complete candidate. Label an informal walkthrough as such.
 
 ## 1. Define the Review Target
 
@@ -18,7 +18,7 @@ Inspect committed changes from baseline to candidate, staged and unstaged conten
 
 Read applicable project standards and relevant lessons. For tracked work, read the original issue decision, approval and acceptance criteria alongside the current Spec, necessary Design and effective ADRs. Verify changed and preserved guarantees, including the final documentation diff. Without an established expectation, report the Spec axis as indeterminate; do not invent one.
 
-Establish expected behavior from the original decision and accepted scenarios before evaluating writer claims. For a changed PRD, use [prd-writing](../prd-writing/SKILL.md)'s review branch; for a changed Spec, use [spec-writing](../spec-writing/SKILL.md)'s review branch. For changed Design or assessment of consequential structural changes, use [design-writing](../design-writing/SKILL.md)'s review branch; it selects specialist analysis for actual doubts. Reading unchanged contracts alone does not require the writing skills. Check fixture/expected/runner diffs even when code and tests pass together. Use existing source records under [validation responsibilities](../agent-workflow/references/execution.md#validation-responsibilities).
+Derive expectations from original decisions before assessing writer claims. For changed [PRDs](../prd-writing/SKILL.md), [Specs](../spec-writing/SKILL.md) or [Designs](../design-writing/SKILL.md), follow the corresponding review branch. Use design analysis for consequential structural questions. Inspect fixture, expectation and runner changes even when tests pass.
 
 For Go, databases, error handling, model cost, caching or requested output assessment, use the relevant [task methods](../agent-workflow/references/task-methods.md) within this review. Keep findings on the applicable axis and apply project standards.
 
@@ -32,7 +32,7 @@ For Go, databases, error handling, model cost, caching or requested output asses
 - Use the applicable [verification methods](../agent-workflow/references/verification.md) to examine the original bug replay, refactor baseline, performance comparison, downstream assumptions or running-system evidence. Test the assumption most likely to change the verdict within read-only limits. Refer checks requiring writes to the main agent.
 - Check important invariants at each affected public writer, reader or decoder, including alternate-entry bypasses; the normal path alone is insufficient.
 - Distinguish implementation, behavior-test coverage, and verification at promised boundaries. Unit fakes do not prove real process, network, or storage guarantees; do not pass missing required evidence.
-- Check for contradictions among requirements, tasks, and validation. List pending document synchronization and issue acceptance assigned to the main agent as closeout obligations, without claiming they are complete. Pending PRD/Spec/Design synchronization requires focused review of the final diff before team acceptance under the corresponding writing skill. Missing documents assigned to this round's writer remain implementation defects.
+- Check consistency across requirements, changes and evidence. Flag unfinished document synchronization as a closeout obligation. A missing assigned deliverable is a defect. Review the final document diff before acceptance.
 
 Findings need original requirements/standards or established behavior, reachable triggers, impact, code and reproduction/missing proof. A regression need not have an explicit Spec clause; missing proof must identify the promised boundary. Do not invent targets for gaps. When an upstream or external dependency exhibits unexpected behavior outside this application's approved boundary, report it as a contract question or observation rather than an implementation defect requiring unrequested adapter-side compensation.
 
@@ -49,14 +49,14 @@ If the evidence warrants a missing check or ADR, or a proposed entry duplicates 
 Report `Spec` and `Standards` separately as pass, blocked or indeterminate for this candidate. List main-agent closeout obligations separately. Each finding has a disposition:
 
 - **Contract blocker**: a conflict, consequential gap, or need for a new product/architecture decision; the main agent refers it to the user.
-- **Implementation defect**: violation of a settled requirement, a reachable regression, or missing evidence at a promised boundary for a required guarantee; the writer fixes and validates it.
+- **Implementation defect**: a settled requirement was violated, a regression is reachable or required proof is missing. Identify the affected content for its [owner to repair](../agent-workflow/SKILL.md#repair-and-accept).
 - **Optional suggestion**: does not affect required contracts or acceptance and may be deferred.
 
 Supply missing evidence when requested; the main agent adjudicates scope and disposition under agent-workflow. Keep its short rationale in the same record. In-scope gaps and evidence-backed defects remain blocking; outside-scope guarantees are extensions.
 
 An axis cannot pass while relevant contract blockers or implementation defects remain unresolved. Passing with suggestions must not conceal missing required proof. Review approval does not replace main-agent synchronization, final mechanical checks, or publishing authorization.
 
-Inspect artifacts and run focused checks for concrete doubts under [validation responsibilities](../agent-workflow/references/execution.md#validation-responsibilities). Include required checks. Assign checks that generate files to the writer or an isolated environment. Source changes invalidate affected conclusions. Retain original evidence labels and identify the new candidate.
+Use [validation responsibilities](../agent-workflow/references/verification.md#validation-responsibilities) to check evidence and investigate doubts. Route any check requiring writes to the main agent. Follow the [review handoff](../agent-workflow/references/execution.md#reviewer) for the original comparison scope.
 
 For follow-up, inspect affected diffs, outstanding findings and new evidence. Reread changed contract clauses and revisit any conclusion that relied on them. Expand review where prior coverage cannot be established. Return concise findings or a link to a runtime report.
 

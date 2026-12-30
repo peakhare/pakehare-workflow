@@ -10,15 +10,15 @@ Test one behavior at a time through public interfaces. Use existing Glossary nam
 
 ## Test Boundaries
 
-Use the approved plan's test interfaces, explaining detectable errors and limits of proof. Existing approval does not require repeated questions for each test. Refer missing test-boundary decisions affecting the contract or required interface changes to the main agent first.
+Use the agreed public interface and explain what failure the test detects. Escalate only changes to the contract or required interface. Do not request approval for each test.
 
 When a module interface itself needs design, use [design-writing](../design-writing/SKILL.md) to select the necessary analysis and return consequential choices to the main agent. Reading design references does not authorize changes to approved boundaries. Handle contract gaps, conflicts, and local implementation choices under the [workflow entry](../workflow-bootstrap/SKILL.md).
 
-Tests detect broken behavior and survive internal refactors. Use contract-derived expectations from the issue and the current Spec, not implementation-derived values. Read [test examples](tests.md) before tests and [mocking rules](mocking.md) for substitution. Keep runner/fixture repairs within scope and explain them; return changed expected semantics to the main agent.
+Derive expectations from the agreed behavior independently of the implementation. Consult [test examples](tests.md) for unclear assertions and [mocking rules](mocking.md) when substituting dependencies. Keep runner and fixture repairs within scope. Escalate changed expectations.
 
 For Go, database, error handling, model cost or caching work, select the relevant [task methods](../agent-workflow/references/task-methods.md) before implementation. Use that index for Go build, vet or lint failures.
 
-Before editing, use the matching [verification methods](../agent-workflow/references/verification.md) for bug diagnosis and replay, refactor baselines, performance comparisons, downstream impact or running-system checks. For preserved behavior, record the before and after comparison and explain what regression the check detects. For new behavior and bug fixes, use the cycle below.
+Choose the [verification method](../agent-workflow/references/verification.md#validation-responsibilities) before editing. For preserved behavior, capture a baseline and compare it after the change. For new behavior and bug fixes, use the cycle below.
 
 ## Each Behavior Slice
 
@@ -36,10 +36,6 @@ Read your diff against the agreed behavior. Remove your temporary diagnostics, a
 
 ## Validation and Handoff
 
-Run focused tests/static checks and all checks assigned to the implementer. Follow [validation responsibilities](../agent-workflow/references/execution.md#validation-responsibilities) for check ownership, candidate identity and reruns. Return task evidence and unproven scope concisely in the existing handoff; keep detailed logs in runtime artifacts. Neither reducing execution count nor filling a report justifies changing validation scope.
-
-Distinguish implementation, behavior-test coverage, and verification at promised boundaries. Fakes prove only the logic they cover, not real process, network, or storage guarantees. Report a blocker if a required boundary cannot be verified; do not claim completion. A required failure remains blocking unless an actual authorized scope or exception decision resolves it.
-
-Modify only assigned implementation, tests, and non-contract deliverables. Assigned README, example, or configuration tasks may follow their corresponding evidence rules. The main agent owns decision escalation and long-term Spec/Design/ADR. Do not edit other lanes' files. Return evidence for the main agent to update authoritative task status. Redact detailed output and preserve it through review and handoff.
+Run the assigned checks. Return results and unproven scope in the existing handoff. A delegated writer changes only assigned files. The main agent synchronizes long-term documents and [routes repairs to the content owner](../agent-workflow/SKILL.md#repair-and-accept).
 
 See [sources](../agent-workflow/references/sources.md).

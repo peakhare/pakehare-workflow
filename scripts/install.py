@@ -1,25 +1,77 @@
-"""Preview or install a pinned workflow into a project. Never upgrade in place."""
+"""Preview, install or explicitly upgrade a project to a pinned workflow commit."""
 
 import argparse
+from dataclasses import dataclass
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
+import re
+import shutil
 import subprocess
 import tarfile
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def git(*args):
-    return subprocess.check_output(["git", "-C", str(ROOT), *args])
+    return subprocess.check_output(["git", "-C", str(ROOT), *args],
+                                   env={**os.environ, "GIT_NO_LAZY_FETCH": "1"})
 
 
-def load(commit):
-    if commit != git("rev-parse", "HEAD").decode().strip():
-        raise ValueError("--commit must match the full commit ID of the workflow checkout")
-    data = git("archive", "--format=tar", commit, "--", "distribution.json",
-               "skills", "templates", "scripts/install.py")
+def digest(content):
+    return hashlib.sha256(content).hexdigest()
+
+
+@dataclass
+class Release:
+    commit: str
+    manifest: dict
+    files: dict[str, bytes]
+
+    @property
+    def config(self):
+        return self.manifest["install"]
+
+    @property
+    def block(self):
+        return self.files["templates/agent-entry-block.md"]
+
+    @property
+    def profile_template(self):
+        return self.files["templates/project-workflow.md"]
+
+    def payload(self, templates):
+        payload = {}
+        for name in self.manifest["skills"]:
+            source = f"skills/{name}/"
+            target = f"{self.config['skillsRoot']}/{name}/"
+            if source + "SKILL.md" not in self.files:
+                raise ValueError(f"Incomplete distribution: {source}")
+            for path, content in self.files.items():
+                if path.startswith(source):
+                    payload[target + path.removeprefix(source)] = content
+        if templates:
+            for source, target in self.config["githubTemplates"].items():
+                payload[target] = self.files[source]
+        return payload
+
+    def record(self, payload):
+        return {
+            "repository": self.manifest["repository"], "version": self.manifest["version"],
+            "commit": self.commit,
+            "files": {name: digest(data) for name, data in payload.items()},
+            "entryBlock": {"path": self.config["agentEntry"], "sha256": digest(self.block)},
+        }
+
+
+def load(commit, *, legacy_roles=False):
+    paths = ["distribution.json", "skills", "templates", "scripts/install.py"]
+    if legacy_roles:
+        paths.append("adapters")
+    data = git("archive", "--format=tar", commit, "--", *paths)
     files = {}
     with tarfile.open(fileobj=io.BytesIO(data)) as archive:
         for item in archive:
@@ -28,14 +80,12 @@ def load(commit):
             if not item.isfile():
                 raise ValueError(f"Unsupported source entry: {item.name}")
             files[item.name] = archive.extractfile(item).read()
-    if files.get("scripts/install.py") != Path(__file__).read_bytes():
-        raise ValueError("The installer must match the pinned checkout")
-    return json.loads(files["distribution.json"]), files
+    return Release(commit, json.loads(files["distribution.json"]), files)
 
 
 def destination(root, name):
     path = root / name
-    if not path.is_relative_to(root) or ".." in path.parts:
+    if Path(name).is_absolute() or not path.is_relative_to(root) or ".." in path.parts:
         raise ValueError(f"Invalid destination: {name}")
     current = root
     for part in path.relative_to(root).parts:
@@ -47,84 +97,264 @@ def destination(root, name):
     return path
 
 
-def collect_skills(manifest, files):
-    payload = {}
-    for name in manifest["skills"]:
-        source = f"skills/{name}/"
-        target = f"{manifest['install']['skillsRoot']}/{name}/"
-        if source + "SKILL.md" not in files:
-            raise ValueError(f"Incomplete distribution: {source}")
-        for path, content in files.items():
-            if path.startswith(source):
-                payload[target + path.removeprefix(source)] = content
-    return payload
+def previous_release(current, record):
+    """Use the lock to locate an ancestor, never as a list of paths to write or delete."""
+    commit = record.get("commit")
+    if (not isinstance(commit, str) or len(commit) != len(current.commit)
+            or not re.fullmatch("[0-9a-f]+", commit)):
+        raise ValueError("Invalid installed commit in workflow lock")
+    if commit == current.commit:
+        return current
+    try:
+        git("merge-base", "--is-ancestor", commit, current.commit)
+        old = load(commit, legacy_roles=bool(record.get("adapters")))
+    except subprocess.CalledProcessError as exc:
+        raise ValueError(f"Installed commit {commit} must be a locally available ancestor of "
+                         f"{current.commit}. Check history and upgrade direction") from exc
+    repositories = {current.manifest["repository"],
+                    *current.manifest.get("previousRepositories", [])}
+    if (old.manifest["name"] != current.manifest["name"]
+            or old.manifest["repository"] not in repositories
+            or old.manifest["lock"]["path"] != current.manifest["lock"]["path"]
+            or any(old.config[key] != current.config[key]
+                   for key in ("skillsRoot", "projectWorkflow", "agentEntry"))):
+        raise ValueError("Incompatible workflow source or installation layout")
+    return old
+
+
+def verify_record(release, payload, record, lock):
+    expected = release.record(payload)
+    # 0.3 recorded harness roles. Verify their provenance but leave the files project-owned.
+    if "adapters" in release.manifest:
+        roles = record.get("adapters")
+        if not isinstance(roles, list) or not all(isinstance(role, str) for role in roles):
+            raise ValueError(f"Invalid legacy adapter list: {lock}")
+        expected["adapters"] = sorted(set(roles))
+        for role in roles:
+            if role not in release.manifest["adapters"]:
+                raise ValueError(f"Unknown legacy adapter in {lock}")
+            prefix = f"adapters/{role}/agents/"
+            folder = release.manifest["adapters"][role]["roleDirectory"]
+            for path, data in release.files.items():
+                if path.startswith(prefix):
+                    expected["files"][folder + "/" + path.removeprefix(prefix)] = digest(data)
+    if record != expected:
+        raise ValueError(f"Installation record does not match its source and options: {lock}")
+
+
+def check_entry(release, path, content):
+    markers = [m.encode() for m in release.config["entryBlock"].values()]
+    if release.block not in content or any(content.count(m) != 1 for m in markers):
+        raise ValueError(f"Missing, duplicate or modified managed block: {path}")
+
+
+def check_file(path, expected):
+    if expected is None:
+        if path.exists():
+            raise ValueError(f"Existing file: {path}")
+    elif not path.exists() or path.read_bytes() != expected:
+        raise ValueError(f"Missing or modified managed file: {path}")
+
+
+@dataclass
+class Change:
+    path: Path
+    before: bytes | None
+    after: bytes | None
+
+    @property
+    def action(self):
+        if self.before is None:
+            return "Create"
+        if self.after is None:
+            return "Remove"
+        return "Update"
+
+
+def managed_changes(root, current, previous_skills, previous, payload):
+    changes = []
+    for skill in current.manifest["skills"]:
+        if skill not in previous_skills:
+            folder = root / current.config["skillsRoot"] / skill
+            if folder.exists() or folder.is_symlink():
+                raise ValueError(f"Existing skill: {folder}")
+    conflicts = []
+    for name in sorted(previous.keys() | payload.keys()):
+        before, after = previous.get(name), payload.get(name)
+        try:
+            path = destination(root, name)
+            check_file(path, before)
+        except (ValueError, OSError) as exc:
+            conflicts.append(str(exc))
+            continue
+        if before != after:
+            changes.append(Change(path, before, after))
+    if conflicts:
+        raise ValueError("\n".join(conflicts))
+    return changes
+
+
+def plan(root, current, args):
+    config = current.config
+    lock = destination(root, current.manifest["lock"]["path"])
+    profile = destination(root, config["projectWorkflow"])
+    entry = destination(root, config["agentEntry"])
+    original = entry.read_bytes() if entry.exists() else None
+    text = original or b""
+    text.decode("utf-8")
+    previous = {}
+    previous_skills = set()
+    templates = args.github_templates
+    changes = []
+    lock_bytes = lock.read_bytes() if lock.exists() else None
+    record = json.loads(lock_bytes) if lock_bytes is not None else None
+    if lock_bytes is not None:
+        if not isinstance(record, dict) or not isinstance(record.get("files"), dict):
+            raise ValueError(f"Invalid installation record: {lock}")
+        if not args.upgrade and record.get("commit") != current.commit:
+            raise ValueError(f"Different installation: {lock}. Preview with --upgrade")
+        old = previous_release(current, record)
+        if args.upgrade:
+            targets = old.config["githubTemplates"].values()
+            templates = any(name in record["files"] for name in targets)
+            if args.github_templates and not templates:
+                raise ValueError("--upgrade preserves the original GitHub template choice")
+        previous = old.payload(templates)
+        verify_record(old, previous, record, lock)
+        previous_skills = set(old.manifest["skills"])
+        if not profile.exists():
+            raise ValueError(f"Missing project profile: {profile}")
+        check_entry(old, entry, text)
+        updated = text.replace(old.block, current.block, 1)
+        if old.commit != current.commit:
+            print(f"Upgrade from {record['version']} @ {old.commit}")
+            print(f"Preserve {config['projectWorkflow']} and local entry text")
+            if old.profile_template != current.profile_template:
+                print("Review changed profile defaults in templates/project-workflow.md.")
+            if record.get("adapters"):
+                print("Legacy role files stay in place under project ownership.")
+    else:
+        if args.upgrade:
+            raise ValueError(f"Cannot upgrade without an existing installation record: {lock}")
+        if any(m.encode() in text for m in config["entryBlock"].values()):
+            raise ValueError(f"Unmanaged workflow block: {entry}")
+        check_file(profile, None)
+        changes.append(Change(profile, None, current.profile_template))
+        updated = text + (b"\n\n" if text else b"") + current.block
+
+    check_entry(current, entry, updated)
+    payload = current.payload(templates)
+    changes.extend(managed_changes(root, current, previous_skills, previous, payload))
+    if original != updated:
+        changes.append(Change(entry, original, updated))
+    print(f"{len(current.manifest['skills'])} skills. GitHub templates: "
+          + ("managed" if templates else "project-owned"))
+    new_record = current.record(payload)
+    if record != new_record:
+        data = (json.dumps(new_record, indent=2, sort_keys=True) + "\n").encode()
+        changes.append(Change(lock, lock_bytes, data))
+    return changes
+
+
+def stage_replacements(root, stage, changes):
+    for change in changes:
+        if change.before is None:
+            continue
+        name = change.path.relative_to(root)
+        path = destination(root, name)
+        backup = stage / "before" / name
+        backup.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(path, backup)
+        check_file(backup, change.before)
+        if change.after is not None:
+            staged = stage / "after" / name
+            staged.parent.mkdir(parents=True, exist_ok=True)
+            staged.write_bytes(change.after)
+            shutil.copymode(path, staged)
+
+
+def apply_changes(root, changes):
+    """Stage replacements and backups before modifying the project. Publish the lock last."""
+    stage = Path(tempfile.mkdtemp(prefix=".workflow-", dir=root))
+    applied = []
+    created_dirs = []
+    try:
+        stage_replacements(root, stage, changes)
+        for change in changes:
+            name = change.path.relative_to(root)
+            path = destination(root, name)
+            check_file(path, change.before)
+            if change.before is None:
+                for parent in reversed(name.parents):
+                    folder = root / parent
+                    if not folder.exists():
+                        folder.mkdir()
+                        created_dirs.append(folder)
+                with path.open("xb") as output:
+                    applied.append(change)
+                    output.write(change.after)
+                continue
+            if change.after is None:
+                path.unlink()
+            else:
+                os.replace(stage / "after" / name, path)
+            applied.append(change)
+    except (OSError, ValueError, KeyboardInterrupt):
+        try:
+            for change in reversed(applied):
+                name = change.path.relative_to(root)
+                if change.before is None:
+                    change.path.unlink()
+                else:
+                    os.replace(stage / "before" / name, change.path)
+            for folder in reversed(created_dirs):
+                folder.rmdir()
+        except OSError as exc:
+            raise OSError(f"Rollback incomplete. Preserve {stage} for recovery: {exc}") from exc
+        shutil.rmtree(stage)
+        raise
+    shutil.rmtree(stage)
+
+
+def prune_empty_folders(skills_root, changes):
+    # Only consider parents of retired files. An empty directory can block a later re-add.
+    for change in changes:
+        if change.after is not None or not change.path.is_relative_to(skills_root):
+            continue
+        folder = change.path.parent
+        while folder != skills_root:
+            try:
+                folder.rmdir()
+            except OSError:
+                break  # Keep directories that still contain local files or cannot be removed.
+            folder = folder.parent
 
 
 def install(args):
     root = args.target.resolve(strict=True)
     if not root.is_dir() or root.is_relative_to(ROOT):
         raise ValueError("Choose a project directory outside the workflow checkout")
-    manifest, files = load(args.commit)
-    config = manifest["install"]
-    payload = collect_skills(manifest, files)
-    if args.github_templates:
-        for source, target in config["githubTemplates"].items():
-            payload[target] = files[source]
-    managed = {destination(root, name): data for name, data in payload.items()}
-    profile = destination(root, config["projectWorkflow"])
-    entry = destination(root, config["agentEntry"])
-    lock = destination(root, manifest["lock"]["path"])
-    block = files["templates/agent-entry-block.md"]
-    markers = [m.encode() for m in config["entryBlock"].values()]
-    old = entry.read_bytes() if entry.exists() else b""
-    old.decode("utf-8")  # Refuse to append to a different encoding.
-    record = {
-        "repository": manifest["repository"], "version": manifest["version"],
-        "commit": args.commit,
-        "files": {name: hashlib.sha256(data).hexdigest() for name, data in payload.items()},
-        "entryBlock": {"path": config["agentEntry"], "sha256": hashlib.sha256(block).hexdigest()},
-    }
-    print(f"{root}: {manifest['name']} {manifest['version']} @ {args.commit}")
-    if lock.exists():
-        if json.loads(lock.read_bytes()) != record:
-            raise ValueError(f"Different installation: {lock}")
-        for path, data in managed.items():
-            if not path.exists() or path.read_bytes() != data:
-                raise ValueError(f"Missing or modified managed file: {path}")
-        if not profile.exists() or block not in old or any(old.count(m) != 1 for m in markers):
-            raise ValueError("Missing project profile or modified agent entry block")
+    if args.commit != git("rev-parse", "HEAD").decode().strip():
+        raise ValueError("--commit must match the full commit ID of the workflow checkout")
+    current = load(args.commit)
+    if current.files.get("scripts/install.py") != Path(__file__).read_bytes():
+        raise ValueError("The installer must match the pinned checkout")
+    print(f"{root}: {current.manifest['name']} {current.manifest['version']} @ {args.commit}")
+    changes = plan(root, current, args)
+    if not changes:
         print("Already installed; no changes.")
         return
-
-    if any(m in old for m in markers):
-        raise ValueError(f"Unmanaged workflow block: {entry}")
-    for path in [profile, *managed]:
-        if path.exists():
-            raise ValueError(f"Existing file: {path}")
-    for skill in manifest["skills"]:
-        folder = root / config["skillsRoot"] / skill
-        if folder.exists() or folder.is_symlink():
-            raise ValueError(f"Existing skill: {folder}")
-
-    print(f"{len(manifest['skills'])} skills")
-    if args.github_templates:
-        print("GitHub templates:", ", ".join(config["githubTemplates"].values()))
-    print(f"Create {len(managed)} managed files, {profile}, {lock}; append block to {entry}")
+    for change in changes:
+        print(f"{change.action} {change.path.relative_to(root)}")
     if not args.apply:
-        print("Preview only. Repeat with --apply to install.")
+        print("Preview only. Repeat with --apply to write the changes.")
         return
-
-    managed[profile] = files["templates/project-workflow.md"]
-    for path, data in managed.items():
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("xb") as output:
-            output.write(data)
-    with entry.open("ab" if entry.exists() else "xb") as output:
-        output.write((b"\n\n" if old else b"") + block)
-    with lock.open("x", encoding="utf-8") as output:
-        json.dump(record, output, indent=2, sort_keys=True)
-        output.write("\n")
-    print("Files installed. Complete the project profile and verify runtime controls per INSTALL.md.")
+    apply_changes(root, changes)
+    if args.upgrade:
+        prune_empty_folders(root / current.config["skillsRoot"], changes)
+        print("Workflow upgraded. Review the project profile and reload skills per INSTALL.md.")
+    else:
+        print("Files installed. Complete the profile and verify runtime controls per INSTALL.md.")
 
 
 def main():
@@ -133,6 +363,8 @@ def main():
     parser.add_argument("--commit", required=True, help="trusted full workflow commit ID")
     parser.add_argument("--github-templates", action="store_true",
                         help="also create the GitHub issue and PR templates")
+    parser.add_argument("--upgrade", action="store_true",
+                        help="upgrade an existing installation, retaining its template choice")
     parser.add_argument("--apply", action="store_true", help="write files after preflight")
     try:
         install(parser.parse_args())

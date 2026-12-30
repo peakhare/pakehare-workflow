@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.9.0 — Simplified delivery
+
+- Removed the standalone `grilling` skill. Use [issue refinement](skills/issue-refinement/SKILL.md#resolve-decisions-in-rounds) for questions that depend on earlier decisions. New installations include 17 skills.
+- Readiness means the expected outcome is clear. Check implementation authority separately. The main agent can write a high-risk local change while independent review remains mandatory. Repairs follow write ownership.
+- A new issue remains the default for untracked fixes. The narrow exception requires explicit project policy. No new profile setting or lesson file is required. Record verified review controls using the [operator guide](docs/read-only-review.md).
+- [Upgrade from a previous pin](INSTALL.md#upgrade-an-existing-installation) to retire the unmodified managed copy. Local changes block removal. Review custom prompts that still call the old skill. Project profiles and project-owned files stay in place.
+
+## 0.8.0 — Explicit upgrades
+
+- Use the new installer's [`--upgrade` option](INSTALL.md#upgrade-an-existing-installation) to preview a change of pin. Add `--apply` to write it. The installer verifies the previous distribution against local Git history, checks conflicts before writing and attempts rollback on write failures.
+- Standard installations from 0.3.0 onward keep their project profile, local entry text and GitHub template selection. Legacy role files remain project-owned. The 18 skill names, layout, current lock fields and delivery states are unchanged.
+- New and upgraded locks use `https://github.com/peakhare/pakehare-workflow`. The previous repository identifier remains valid for verified historical pins. Installations stay pinned until explicitly upgraded.
+
 ## 0.7.0 — Design decisions and review feedback
 
 - Added [focused experiments](skills/codebase-design/references/alternatives.md) for technical uncertainty and [PR feedback checks](skills/code-review/references/feedback.md) against the current revision. Advice and feedback alone grant no authority to implement, publish or resolve threads.

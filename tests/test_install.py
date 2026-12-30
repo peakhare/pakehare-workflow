@@ -26,7 +26,16 @@ def snapshot(root):
     return {p.relative_to(root): p.read_bytes() for p in root.rglob("*") if p.is_file()}
 
 
-class InstallTests(unittest.TestCase):
+def commit_source(source):
+    git = ["git", "-C", str(source)]
+    subprocess.run(git + ["add", "--", "skills", "templates", "scripts",
+                          "distribution.json"], check=True)
+    subprocess.run(git + ["-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+                          "-c", "commit.gpgSign=false", "commit", "-qm", "fixture"], check=True)
+    return subprocess.check_output(git + ["rev-parse", "HEAD"], text=True).strip()
+
+
+class InstallerCase(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         tmp = TemporaryDirectory()
@@ -36,13 +45,8 @@ class InstallTests(unittest.TestCase):
             shutil.copytree(ROOT / name, cls.source / name,
                             ignore=shutil.ignore_patterns("__pycache__", ".DS_Store"))
         shutil.copyfile(ROOT / "distribution.json", cls.source / "distribution.json")
-        git = ["git", "-C", str(cls.source)]
-        subprocess.run(git + ["init", "-q"], check=True)
-        subprocess.run(git + ["add", "--", "skills", "templates", "scripts",
-                              "distribution.json"], check=True)
-        subprocess.run(git + ["-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
-                              "-c", "commit.gpgSign=false", "commit", "-qm", "fixture"], check=True)
-        cls.sha = subprocess.check_output(git + ["rev-parse", "HEAD"], text=True).strip()
+        subprocess.run(["git", "-C", str(cls.source), "init", "-q"], check=True)
+        cls.sha = commit_source(cls.source)
         (cls.source / "skills/tdd/untracked").write_text("not for distribution")
 
     def setUp(self):
@@ -60,6 +64,8 @@ class InstallTests(unittest.TestCase):
         self.assertNotIn("Traceback", result.stderr)
         return result
 
+
+class InstallTests(InstallerCase):
     def test_preview_install_and_repeat(self):
         self.entry.write_bytes(b"# Local rules\r\nDo not publish.")
         local = self.entry.read_bytes()
@@ -95,6 +101,8 @@ class InstallTests(unittest.TestCase):
         self.assertFalse((self.project / ".github").exists())
         self.assertEqual(list((self.project / ".agents").rglob("*.py")), [])
         root = (self.project / ".agents/skills").resolve()
+        self.assertNotIn("grilling", MANIFEST["skills"])
+        self.assertFalse((self.project / "LESSONS.md").exists())
         self.assertCountEqual(MANIFEST["skills"], [p.name for p in root.iterdir()])
         self.assertCountEqual(MANIFEST["skills"], [p.name for p in (ROOT / "skills").iterdir()
                                                    if p.is_dir()])
@@ -107,7 +115,7 @@ class InstallTests(unittest.TestCase):
         root = (self.project / MANIFEST["install"]["skillsRoot"]).resolve()
         refs = root / "agent-workflow/references"
         routes = {
-            refs / "verification.md": ("workflow-bootstrap", "tdd", "code-review"),
+            root / "issue-refinement/SKILL.md": ("workflow-bootstrap", "prd-writing"),
             root / "code-review/references/feedback.md": ("workflow-bootstrap", "code-review"),
             refs / "task-methods.md": ("workflow-bootstrap", "design-writing", "tdd", "code-review"),
             root / "codebase-design/references/alternatives.md": (
@@ -119,8 +127,17 @@ class InstallTests(unittest.TestCase):
                     entry = root / skill / "SKILL.md"
                     self.assertIn(method, {path for path, _ in relative_links(entry)})
         lock = json.loads((self.project / MANIFEST["lock"]["path"]).read_bytes())
-        for path in (*routes, refs / "PSTACK-UPSTREAM-LICENSE"):
+        for path in (*routes, refs / "verification.md", refs / "PSTACK-UPSTREAM-LICENSE"):
             self.assertIn(path.relative_to(self.project.resolve()).as_posix(), lock["files"])
+
+    def test_shared_evidence_rules_reachable_from_each_role(self):
+        self.install("--apply")
+        root = (self.project / MANIFEST["install"]["skillsRoot"]).resolve()
+        shared = root / "agent-workflow/references/verification.md"
+        for skill in ("workflow-bootstrap", "agent-workflow", "tdd", "code-review"):
+            with self.subTest(skill=skill):
+                links = set(relative_links(root / skill / "SKILL.md"))
+                self.assertIn((shared, "validation-responsibilities"), links)
 
     def test_entry_reaches_skills_without_attribution_or_trials(self):
         self.install("--apply")
