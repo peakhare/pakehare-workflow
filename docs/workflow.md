@@ -4,7 +4,7 @@ Start with [workflow-bootstrap](../skills/workflow-bootstrap/SKILL.md) and the p
 
 ## Decide what to deliver
 
-Look up the issue before starting or resuming a feature or bug fix. Follow the [issue rules](../skills/workflow-bootstrap/SKILL.md#decide-in-the-issue) when none exists. An explicitly permitted exception for a small fix still requires a successful search, a clear expected result and verification. A tracker outage cannot establish that no issue exists.
+Look up the issue before starting or resuming a feature or bug fix. Follow the [issue rules](../skills/workflow-bootstrap/SKILL.md#decide-in-the-issue) when none exists. An explicitly permitted exception for a small fix still requires a successful search, a clear expected result and verification. If the search fails, report the blocker before changing code, even for a local fix.
 
 Ask two questions for each outcome.
 

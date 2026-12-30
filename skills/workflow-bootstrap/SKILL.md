@@ -20,7 +20,7 @@ Stop at the requested result. Discussion, planning and review grant no implement
 
 ## Decide in the issue
 
-Incidental chores need no separate issue. For a feature or bug fix, search for a matching issue and reuse it. If none exists, create one under project rules when authorized. If required access is missing, provide a draft or report the blocker and pause dependent work.
+Incidental chores need no separate issue. For a feature or bug fix, search for a matching issue and reuse it. If none exists, create one under project rules when authorized. If you cannot search the tracker, read a matching issue or complete a required tracker write, report the blocker and offer a draft where useful. Stop before starting or resuming the affected implementation, even locally.
 
 Skip creating a new issue only when project policy explicitly allows it, the search confirmed no match and the fix is authorized, local, low-risk, settled and easy to verify. This exception excludes features and changes requiring independent review. Record the trigger, expected result and proof in the handoff or PR. Missing access never qualifies.
 
@@ -31,7 +31,7 @@ For tracked work, read the live [issue](references/issue.md) and linked task on 
 For each outcome, answer two questions. Reuse the answers until scope, evidence or authorization changes.
 
 1. **Is the result clear?** A trigger, observed failure and binding Spec clause may suffice. If important cases, boundaries or acceptance require guessing, the outcome needs [refinement](../issue-refinement/SKILL.md). Otherwise it is ready.
-2. **Is implementation authorized?** If so, proceed with ready outcomes without asking again. Otherwise stop after the requested analysis or plan. Confirm additions before expanding scope.
+2. **Is implementation authorized?** Once authorized, proceed with ready outcomes after the required issue and runtime checks. Otherwise stop after the requested analysis or plan. Confirm additions before expanding scope.
 
 Continue independent, authorized work while a decision is pending. Keep unresolved outcomes visible.
 
