@@ -26,7 +26,22 @@ python3 scripts/install.py "$project" --commit "$pin" --apply
 
 No harness selection or predefined roles are needed. The main agent [creates subagents on demand](skills/agent-workflow/SKILL.md#runtime-controls) through the current harness.
 
-Follow [INSTALL.md](INSTALL.md) to complete the project profile, confirm delegation permissions, and try a small task. Rerun the installer with the same commit and options to verify the installation. It stops on conflicts rather than upgrading in place.
+Follow [INSTALL.md](INSTALL.md) to complete the project profile, confirm delegation permissions, and try a small task. Rerun the installer with the same commit and options to verify the installation.
+
+## Upgrade an existing project
+
+From the workflow checkout at the new trusted commit, preview the upgrade first. The checkout needs the project's previous pin in its local Git history.
+
+```bash
+project=/absolute/path/to/project
+pin=$(git rev-parse HEAD)
+python3 scripts/install.py "$project" --commit "$pin" --upgrade
+# Review the listed changes before applying.
+python3 scripts/install.py "$project" --commit "$pin" --upgrade --apply
+python3 scripts/install.py "$project" --commit "$pin" --upgrade
+```
+
+The last command should report no changes. The installer preserves the project profile, local instructions outside the managed block and the original GitHub template choice. Local edits to managed files block the upgrade. See [supported versions and recovery](INSTALL.md#upgrade-an-existing-installation).
 
 ## Where to start after installation
 
@@ -50,4 +65,4 @@ The [distribution manifest](distribution.json) lists 18 skills and the optional 
 python3 -B -m unittest discover -s tests -v
 ```
 
-The tests check distribution contents, skill reachability from the workflow entry, links, templates and installer behavior. They cannot establish whether a harness loaded the skills or completed an independent review.
+The tests check distribution contents, skill reachability from the workflow entry, links, template ownership, upgrade conflicts and rollback. They cannot establish whether a harness loaded the skills or completed an independent review.

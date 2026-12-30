@@ -26,7 +26,16 @@ def snapshot(root):
     return {p.relative_to(root): p.read_bytes() for p in root.rglob("*") if p.is_file()}
 
 
-class InstallTests(unittest.TestCase):
+def commit_source(source):
+    git = ["git", "-C", str(source)]
+    subprocess.run(git + ["add", "--", "skills", "templates", "scripts",
+                          "distribution.json"], check=True)
+    subprocess.run(git + ["-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+                          "-c", "commit.gpgSign=false", "commit", "-qm", "fixture"], check=True)
+    return subprocess.check_output(git + ["rev-parse", "HEAD"], text=True).strip()
+
+
+class InstallerCase(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         tmp = TemporaryDirectory()
@@ -36,13 +45,8 @@ class InstallTests(unittest.TestCase):
             shutil.copytree(ROOT / name, cls.source / name,
                             ignore=shutil.ignore_patterns("__pycache__", ".DS_Store"))
         shutil.copyfile(ROOT / "distribution.json", cls.source / "distribution.json")
-        git = ["git", "-C", str(cls.source)]
-        subprocess.run(git + ["init", "-q"], check=True)
-        subprocess.run(git + ["add", "--", "skills", "templates", "scripts",
-                              "distribution.json"], check=True)
-        subprocess.run(git + ["-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
-                              "-c", "commit.gpgSign=false", "commit", "-qm", "fixture"], check=True)
-        cls.sha = subprocess.check_output(git + ["rev-parse", "HEAD"], text=True).strip()
+        subprocess.run(["git", "-C", str(cls.source), "init", "-q"], check=True)
+        cls.sha = commit_source(cls.source)
         (cls.source / "skills/tdd/untracked").write_text("not for distribution")
 
     def setUp(self):
@@ -60,6 +64,8 @@ class InstallTests(unittest.TestCase):
         self.assertNotIn("Traceback", result.stderr)
         return result
 
+
+class InstallTests(InstallerCase):
     def test_preview_install_and_repeat(self):
         self.entry.write_bytes(b"# Local rules\r\nDo not publish.")
         local = self.entry.read_bytes()

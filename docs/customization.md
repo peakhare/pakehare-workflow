@@ -17,7 +17,7 @@ You can also run the [quick start commands](../README.md#quick-start) yourself, 
 | Project conventions, such as document locations, verification commands, or permissions | `.agents/project-workflow.md` |
 | Additional project rules, such as an extra review or special release procedure | The project's `AGENTS.md` outside the managed block, or [Project-specific constraints](../templates/project-workflow.md#project-specific-constraints) in the project profile |
 
-Do not edit installed skills to fit a project. Changes to managed copies will cause the installer verification to fail.
+Keep project-specific instructions in the profile or outside the managed block. The [upgrade command](../INSTALL.md#upgrade-an-existing-installation) preserves both. Local edits to installed skills or managed templates stop verification and upgrades. If the profile template gains new settings, review them against project sources before adopting them.
 
 ## Work with existing trackers
 

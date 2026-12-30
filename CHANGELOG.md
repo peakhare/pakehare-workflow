@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0 — Explicit upgrades
+
+- Use the new installer's [`--upgrade` option](INSTALL.md#upgrade-an-existing-installation) to preview a change of pin. Add `--apply` to write it. The installer verifies the previous distribution against local Git history, checks conflicts before writing and attempts rollback on write failures.
+- Standard installations from 0.3.0 onward keep their project profile, local entry text and GitHub template selection. Legacy role files remain project-owned. The 18 skill names, layout, current lock fields and delivery states are unchanged.
+- New and upgraded locks use `https://github.com/peakhare/pakehare-workflow`. The previous repository identifier remains valid for verified historical pins. Installations stay pinned until explicitly upgraded.
+
 ## 0.7.0 — Design decisions and review feedback
 
 - Added [focused experiments](skills/codebase-design/references/alternatives.md) for technical uncertainty and [PR feedback checks](skills/code-review/references/feedback.md) against the current revision. Advice and feedback alone grant no authority to implement, publish or resolve threads.
