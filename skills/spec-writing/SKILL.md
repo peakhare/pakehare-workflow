@@ -108,4 +108,4 @@ After checking contract correctness, make a separate readability pass from the i
 
 Complete the review only when a reader can explain the normal path and consequential failures from the text, without inferring missing meanings from code. Resolve readability problems while preserving the contract; surface semantic gaps instead of filling them through wording.
 
-Use existing document/patch checks for links and formatting. These checks establish neither contract correctness nor readability. In team execution, include the final Spec diff in independent review and send later synchronization for [focused follow-up](../agent-workflow/references/execution.md#context-boundaries). New semantics need the decision owner's approval; faithful synchronization does not require renewed product approval.
+Check links and formatting separately. Include the final Spec diff in any required independent review and send later changes for [focused follow-up](../agent-workflow/references/execution.md#context-boundaries). Only new semantics need the decision owner's approval.

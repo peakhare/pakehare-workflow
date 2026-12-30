@@ -104,6 +104,6 @@ Read the complete affected area and check:
 - Alternatives and mechanisms serve the problem; no extra capability or externally visible promise has appeared through documentation.
 - Removed/replaced structure is reflected throughout the affected area; Spec, Design, ADR and operational content each retain one owner.
 
-Use existing link/patch checks, which do not establish semantic correctness. In team execution, include the final Design diff in independent review and send later synchronization for [focused follow-up](../agent-workflow/references/execution.md#context-boundaries). Ordinary authorized document work does not start a team automatically. Approval of new semantics belongs in the issue; faithful synchronization needs no renewed product approval.
+Verify links and meaning. Include the final Design diff in any required independent review and send later changes for [focused follow-up](../agent-workflow/references/execution.md#context-boundaries). Faithful synchronization needs no new approval. Record approved new semantics in the issue.
 
 Complete when the affected design is coherent and known gaps are explicit. Return changed sections, retained/current versus target scope, decisions needing resolution and actual checks in the existing response/handoff. No new script, report, approval stage or task ledger is required.

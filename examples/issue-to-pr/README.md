@@ -16,11 +16,11 @@ These issue and PR excerpts illustrate how to report evidence in a fictional pro
 
 ## Execution
 
-The change affects persistence, so it requires team execution. The implementer sends an authenticated N+1 byte stream without a declared length to the local HTTP server. It returns 400. A request with the same bytes and a declared length already returns 413.
+The change affects persistence, so it requires independent review. The work is localized and the main agent implements it. An authenticated N+1 byte stream without a declared length returns 400 on the local HTTP server. The same bytes with a declared length already return 413.
 
-Two earlier attempts to change the response mapper failed on the same stream. Both assumed the mapper received a distinct size error. The implementer checks the reader's output and finds that it has already converted the size error into an incomplete read. The mapper cannot tell the cases apart.
+Two earlier attempts to change the response mapper failed on the same stream. Both assumed the mapper received a distinct size error. The main agent checks the reader's output and finds that it has already converted the size error into an incomplete read. The mapper cannot tell the cases apart.
 
-The implementer adds a regression test that reproduces the 400, preserves the size error in the reader and confirms the test now passes. The implementer then replays the original request and checks the database. A genuinely incomplete stream within the limit must still return 400. The main agent updates the current Spec. An independent reviewer checks the reader's other consumers, tests and documentation against the fixed baseline.
+The main agent adds a regression test that reproduces the 400, preserves the size error in the reader and confirms the test passes. It replays the original request, checks stored data and verifies that genuinely incomplete streams still return 400. After the main agent updates the current Spec, an independent reviewer checks the reader's consumers, tests and documentation against the fixed baseline.
 
 ## PR: distinguish oversized bodies from incomplete reads
 

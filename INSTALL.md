@@ -45,9 +45,9 @@ If you cannot run the script or the project uses a different agent entry file:
 
 The installer leaves project-specific settings blank. Fill in `.agents/project-workflow.md` using project sources, preferably by linking to existing instructions. Mark missing information as unknown or pending confirmation. Never guess commands or treat a missing entry as authorization.
 
-1. **Tracking:** Record the issue platform, assignment rules, types, labels, and creation permissions, plus the PR template and issue closure criteria. If the project requires a linked task, document two-way links, status transitions, and how to verify them. If required issue permissions are missing, provide a draft and report the blocker. Do not substitute another document for an issue.
-2. **Documentation and checks:** Locate product goals, current behavior, designs, architecture decision records (ADRs), terminology, and lessons learned. Do not create empty documents. Record actual commands, working directories, dependencies, and which checks must run.
-3. **Permissions and runtime:** Record branch policies, delegation and publication limits, and human acceptance requirements. The current harness [creates subagents on demand](skills/agent-workflow/SKILL.md#runtime-controls) during task execution. Record only confirmed capabilities as available. Mark the rest as `Unverified`. Installation itself does not start subagents.
+1. **Tracking.** Record issue and PR rules, permissions, linked tasks and closure criteria. Keep the default issue requirement unless the project explicitly permits the [limited bug-fix exception](skills/workflow-bootstrap/SKILL.md#decide-in-the-issue). Missing access never grants an exception.
+2. **Documentation and checks.** Locate existing requirements, behavior, designs, decisions and lessons. Record real commands, prerequisites and required coverage. Leave project-owned lessons in place. Create no empty documents.
+3. **Permissions and runtime.** Record delegation, branch, publication and acceptance rules. Consult the [read-only review guide](docs/read-only-review.md) in this checkout. Record an approved launch method, version and evidence in the project profile only after verifying the [runtime controls](skills/agent-workflow/SKILL.md#runtime-controls). Leave unknown capabilities marked `Unverified`. The guide stays upstream. Installation launches no agents.
 
 ## 4. Verify the installation and try a task
 
@@ -61,7 +61,7 @@ Check the installation record at `.agents/workflow.lock.json`. For a manual inst
 
 The project owns the profile and everything outside the managed block in the entry file. For a scripted installation, repeat the command with the same arguments. Expect no file changes. For either installation method, check relative links, confirm there is exactly one managed block, and inspect project customizations and templates.
 
-File checks cannot establish that the harness follows the instructions or isolates agents. Reload skills as required by the harness. Once authorized, use the [trial scenarios](skills/agent-workflow/references/scenarios.md) to check on-demand subagent creation and verify that the first independent review starts with a fresh context and stays read-only.
+Reload skills as required. Once authorized, use the [core scenarios](skills/agent-workflow/references/scenarios.md#core-trials) to check behavior. Verify the reviewer's actual tool access and fresh context separately before counting an independent review.
 
 Report the version and commit, skill count, selected templates, actual changes, check results, remaining unknowns, and actions not taken. Distinguish **files installed** from **runtime controls verified**.
 
@@ -91,7 +91,7 @@ The preview writes nothing. The installer reconstructs the old distribution from
 | Legacy 0.3.0 role files | Leave in place under project ownership. The new lock no longer tracks them. Check delegation capabilities separately. |
 | `.agents/workflow.lock.json` | Write the new pin and digests last. Even two commits at the same version can have different pins. |
 
-Expect `Already installed; no changes.` on the final run. Review the project diff and [reload the skills](#4-verify-the-installation-and-try-a-task). Upgrading grants no additional permissions.
+Expect `Already installed; no changes.` on the final run. Review the project diff and [reload the skills](#4-verify-the-installation-and-try-a-task). When moving to 0.9.0, check local instructions for calls to the retired `grilling` skill and use `issue-refinement` instead. Review the optional profile fields for issue policy, lessons and verified review methods. Upgrading grants no additional permissions.
 
 ### Recovery
 

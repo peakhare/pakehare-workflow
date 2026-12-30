@@ -26,7 +26,7 @@ Describe the intended outcome, in-scope capabilities and explicit non-goals, mai
 
 Retain concrete product choices when they determine the result. “Reject a duplicate row” and “keep valid rows when other rows fail” are meaningful product rules. Detailed database fields, HTTP error codes and internal components normally belong elsewhere. An explicitly mandated technical constraint can be cited as a requirement without expanding it into an architecture proposal.
 
-For unresolved consequential product choices needing a focused interview, read and apply [grilling](../grilling/SKILL.md). Investigate verifiable facts directly and reuse settled answers; ordinary wording work does not trigger an interview.
+When unresolved product choices affect the outcome, [ask only the questions that are ready to answer](../issue-refinement/SKILL.md#resolve-decisions-in-rounds). Reuse settled decisions.
 
 Read existing Design and Spec documents as evidence and link to their authoritative detail. If a technical unknown affects whether a requirement can hold, identify the fact or design question for the main agent to investigate or arrange separately. Product meanings and tradeoffs remain product decisions. The main agent or calling workflow coordinates authorized Design/Spec work; PRD writing does not automatically invoke their writing skills or modify those documents. Requirement approval alone does not establish delivered behavior.
 
@@ -96,6 +96,6 @@ Read the complete affected requirement area and check:
 - Proposed, agreed, implemented and evaluated claims are distinguishable; implementation facts have not silently become product approval.
 - The document has enough substance to guide design, without duplicating detailed Spec/Design/operating content or adding unrequested capabilities.
 
-Use existing link/patch checks; they do not establish requirement correctness. In team execution, include changed PRD content in independent review and send later synchronization for [focused follow-up](../agent-workflow/references/execution.md#context-boundaries). Ordinary PRD work does not automatically start a team. Approval and scope changes follow the issue decision; faithful organization and synchronization do not add an approval stage.
+Verify links and meaning. Include the final PRD diff in any required independent review and send later changes for [focused follow-up](../agent-workflow/references/execution.md#context-boundaries). Faithful synchronization needs no new approval.
 
 Complete when the affected product requirements are coherent and consequential gaps are explicit. Return scope changes or preservation, sources, unresolved decisions and actual checks in the existing response/handoff. No extra report, generator, keyword lint or mandatory scoring is needed.

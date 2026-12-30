@@ -101,6 +101,8 @@ class InstallTests(InstallerCase):
         self.assertFalse((self.project / ".github").exists())
         self.assertEqual(list((self.project / ".agents").rglob("*.py")), [])
         root = (self.project / ".agents/skills").resolve()
+        self.assertNotIn("grilling", MANIFEST["skills"])
+        self.assertFalse((self.project / "LESSONS.md").exists())
         self.assertCountEqual(MANIFEST["skills"], [p.name for p in root.iterdir()])
         self.assertCountEqual(MANIFEST["skills"], [p.name for p in (ROOT / "skills").iterdir()
                                                    if p.is_dir()])
@@ -113,7 +115,7 @@ class InstallTests(InstallerCase):
         root = (self.project / MANIFEST["install"]["skillsRoot"]).resolve()
         refs = root / "agent-workflow/references"
         routes = {
-            refs / "verification.md": ("workflow-bootstrap", "tdd", "code-review"),
+            root / "issue-refinement/SKILL.md": ("workflow-bootstrap", "prd-writing"),
             root / "code-review/references/feedback.md": ("workflow-bootstrap", "code-review"),
             refs / "task-methods.md": ("workflow-bootstrap", "design-writing", "tdd", "code-review"),
             root / "codebase-design/references/alternatives.md": (
@@ -125,8 +127,17 @@ class InstallTests(InstallerCase):
                     entry = root / skill / "SKILL.md"
                     self.assertIn(method, {path for path, _ in relative_links(entry)})
         lock = json.loads((self.project / MANIFEST["lock"]["path"]).read_bytes())
-        for path in (*routes, refs / "PSTACK-UPSTREAM-LICENSE"):
+        for path in (*routes, refs / "verification.md", refs / "PSTACK-UPSTREAM-LICENSE"):
             self.assertIn(path.relative_to(self.project.resolve()).as_posix(), lock["files"])
+
+    def test_shared_evidence_rules_reachable_from_each_role(self):
+        self.install("--apply")
+        root = (self.project / MANIFEST["install"]["skillsRoot"]).resolve()
+        shared = root / "agent-workflow/references/verification.md"
+        for skill in ("workflow-bootstrap", "agent-workflow", "tdd", "code-review"):
+            with self.subTest(skill=skill):
+                links = set(relative_links(root / skill / "SKILL.md"))
+                self.assertIn((shared, "validation-responsibilities"), links)
 
     def test_entry_reaches_skills_without_attribution_or_trials(self):
         self.install("--apply")

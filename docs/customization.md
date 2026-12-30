@@ -21,9 +21,15 @@ Keep project-specific instructions in the profile or outside the managed block. 
 
 ## Work with existing trackers
 
-Use the project's issue and PR platforms. Keep existing templates and map decisions, acceptance criteria, and evidence to their sections. New GitHub projects without templates can opt in with `--github-templates`.
+Use the project's issue and PR platforms. Keep existing templates and map decisions, acceptance criteria and evidence to their sections. New GitHub projects without templates can opt in with `--github-templates`.
+
+If the project allows the [local bug-fix exception](../skills/workflow-bootstrap/SKILL.md#decide-in-the-issue), cite the rule in the profile. A blank entry leaves the default in force. For example, a project could allow a local formatting bug with a reproducible input and expected output to proceed after confirming that no issue exists.
 
 If the project also requires a linked task, record its parent task, assignment rules, two-way links, and status transitions. Synchronize only references and status. Keep decisions in the issue and verification evidence in the PR.
+
+## Project lessons
+
+Point the profile to the existing project location, such as `LESSONS.md`. Use [the handoff rule](../skills/workflow-bootstrap/SKILL.md#before-handoff) to decide whether to update it. Keep one entry per failure pattern. For example, a lesson about measuring export time could explain that the timer stopped when the job was queued. Check the completed file and link the actual incident. Once an automated check fully covers it, retire the duplicate guidance.
 
 ## Reusable verification procedures
 
@@ -43,7 +49,7 @@ This repository uses English throughout. Adopting projects keep their own docume
 
 ### Runtime environments
 
-All harnesses use the same `.agents/skills/` directory. The workflow does not install agent configurations. Before delegating, the main agent checks the current harness against the [runtime controls](../skills/agent-workflow/SKILL.md#runtime-controls). Verifying one harness does not establish what another can do.
+All harnesses use the same `.agents/skills/` directory. The workflow does not install agent configurations. Before delegating, check the current harness against the [runtime controls](../skills/agent-workflow/SKILL.md#runtime-controls). The [read-only review guide](read-only-review.md) gives launch examples and verification steps for Pi, Codex, OMP and agy. Record the method that works in the project profile. Verifying one harness does not establish what another can do.
 
 ### Technology stack
 

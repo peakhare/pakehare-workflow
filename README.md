@@ -1,10 +1,10 @@
 # agent-coding-workflow
 
-An AI coding workflow for existing projects, from the first decision to final acceptance. **The issue defines what to deliver. The pull request (PR) records how it was verified. The current Spec describes only what the system already guarantees.**
+An AI coding workflow for existing projects. Start with what the user wants and how to verify it. The issue owns tracked decisions, the pull request (PR) or handoff records evidence, and the current Spec describes delivered guarantees.
 
-For a feature or bug fix, look for an existing issue first. If none exists, follow the project's rules for creating one. Incidental work such as fixing a typo needs no separate issue.
+Look for an existing issue before starting a feature or bug fix. A project may explicitly allow a [low-risk local fix](skills/workflow-bootstrap/SKILL.md#decide-in-the-issue) without a new issue. Incidental maintenance needs none.
 
-One agent can handle a localized change that's easy to verify. Even a one-line change needs independent review if it materially affects authorization, persistence, or external side effects. The workflow requires no specific model and preserves the project's own permission, testing, and release rules.
+The main agent normally writes the change. A one-line authorization fix still needs an independent reviewer. Delegate implementation for team delivery, substantial coordination or parallel writers. See [how to choose](docs/workflow.md#choose-who-writes-and-who-reviews).
 
 ## Quick start
 
@@ -24,7 +24,7 @@ python3 scripts/install.py "$project" --commit "$pin"
 python3 scripts/install.py "$project" --commit "$pin" --apply
 ```
 
-No harness selection or predefined roles are needed. The main agent [creates subagents on demand](skills/agent-workflow/SKILL.md#runtime-controls) through the current harness.
+No harness selection or predefined roles are needed. See [read-only review examples](docs/read-only-review.md) for Pi, Codex, OMP and agy.
 
 Follow [INSTALL.md](INSTALL.md) to complete the project profile, confirm delegation permissions, and try a small task. Rerun the installer with the same commit and options to verify the installation.
 
@@ -47,19 +47,16 @@ The last command should report no changes. The installer preserves the project p
 
 The managed block in `AGENTS.md` points to the project profile (`.agents/project-workflow.md`) and [workflow-bootstrap](skills/workflow-bootstrap/SKILL.md). Keep project conventions, commands, and permissions in the profile.
 
-- [workflow-bootstrap](skills/workflow-bootstrap/SKILL.md) guides decisions, selects the execution mode, and explains where to record evidence and what to check before handoff. Use the [issue outline](skills/workflow-bootstrap/references/issue.md) and [PR outline](skills/workflow-bootstrap/references/pull-request.md) as needed without replacing project templates.
-- [issue-refinement](skills/issue-refinement/SKILL.md) helps when the issue leaves the intended result or acceptance unclear. The agent checks existing evidence first and asks the owner only about decisions that still matter. A short bug report backed by the Spec can go straight to implementation when authorized.
-- For a technical choice that depends on an unknown fact, [test the assumption](skills/codebase-design/references/alternatives.md#test-a-design-assumption) before committing to a design. A prototype can inform the choice without becoming part of the delivery.
-- [agent-workflow](skills/agent-workflow/SKILL.md) coordinates team handoffs, independent review, repairs, and acceptance. [tdd](skills/tdd/SKILL.md) verifies one behavior at a time. [code-review](skills/code-review/SKILL.md) reports contract compliance and project standards separately. For existing [PR feedback](skills/code-review/references/feedback.md), check each claim against the current PR revision.
-- [prd-writing](skills/prd-writing/SKILL.md), [spec-writing](skills/spec-writing/SKILL.md), and [design-writing](skills/design-writing/SKILL.md) cover product requirements, observable behavior, and technical design. Use [grilling](skills/grilling/SKILL.md), [domain-modeling](skills/domain-modeling/SKILL.md), and [codebase-design](skills/codebase-design/SKILL.md) when needed. Not every change needs a full set of documents.
-- The [verification guide](skills/agent-workflow/references/verification.md) explains what to capture before a fix, refactor or optimization, how to test downstream compatibility and how to check a running system.
-- The [task-specific methods](skills/agent-workflow/references/task-methods.md) cover Go, PostgreSQL queries and migrations, error handling, model costs, prompt caching and output evaluation. Use only the methods relevant to the project and task.
+- [workflow-bootstrap](skills/workflow-bootstrap/SKILL.md) selects the next action and owns delivery decisions. Use [issue refinement](skills/issue-refinement/SKILL.md) for unresolved outcomes.
+- [TDD](skills/tdd/SKILL.md) and the [verification guide](skills/agent-workflow/references/verification.md) cover implementation and proof. [Specialist methods](skills/agent-workflow/references/task-methods.md) depend on the task and technology.
+- [agent-workflow](skills/agent-workflow/SKILL.md) handles delegation and independent review. [code-review](skills/code-review/SKILL.md) checks contracts and standards. For existing [PR feedback](skills/code-review/references/feedback.md), verify claims against the current PR revision.
+- For a product, behavior or technical decision, use [PRD](skills/prd-writing/SKILL.md), [Spec](skills/spec-writing/SKILL.md) or [Design](skills/design-writing/SKILL.md) as needed. [Test uncertain assumptions](skills/codebase-design/references/alternatives.md#test-a-design-assumption) before choosing a design.
 
 See the [workflow guide](docs/workflow.md), [customization guide](docs/customization.md), and [worked example: request body limits](examples/issue-to-pr/README.md).
 
 ## Maintenance
 
-The [distribution manifest](distribution.json) lists 18 skills and the optional GitHub templates. The installer records each installation in the target project's `.agents/workflow.lock.json`. See the [changelog](CHANGELOG.md) for upgrade notes and [NOTICE.md](NOTICE.md) for sources and licenses.
+The [distribution manifest](distribution.json) lists 17 skills and the optional GitHub templates. The installer records each installation in the target project's `.agents/workflow.lock.json`. See the [changelog](CHANGELOG.md) for upgrade notes and [NOTICE.md](NOTICE.md) for sources and licenses.
 
 ```bash
 python3 -B -m unittest discover -s tests -v

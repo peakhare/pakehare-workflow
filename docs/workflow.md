@@ -1,75 +1,54 @@
 # From decision to acceptance
 
-Start with [workflow-bootstrap](../skills/workflow-bootstrap/SKILL.md). Check the project rules and original sources before choosing methods. Permission to discuss a plan does not authorize file changes. Permission to implement does not authorize publication.
+Start with [workflow-bootstrap](../skills/workflow-bootstrap/SKILL.md) and the project's own rules. A request to explain a failure ends with an evidence-based answer. A request to fix it authorizes implementation within scope. Publishing, changing tracker state and using other agents depend on their own permissions.
 
-For an explanation alone, trace the code and report the supporting evidence and remaining uncertainty. For example, “Why does this request return 400?” calls for an explanation. “Fix the incorrect 400” starts the delivery workflow. “Check this patch against the issue” calls for independent review.
+## Decide what to deliver
 
-## Resolve technical uncertainty
+Look up the issue before starting or resuming a feature or bug fix. Follow the [issue rules](../skills/workflow-bootstrap/SKILL.md#decide-in-the-issue) when none exists. An explicitly permitted exception for a small fix still requires a successful search, a clear expected result and verification. A tracker outage cannot establish that no issue exists.
 
-If a technical fact would change the design, [test that assumption](../skills/codebase-design/references/alternatives.md#test-a-design-assumption) before asking the owner to choose. For example, send the same response with and without a new field to a supported older client. Check what it actually decodes. A successful read can rule out a workaround for that version. The owner still decides which versions to support.
+Ask two questions for each outcome.
 
-A prototype request ends with the result, recommendation and limits. An authorized implementation still needs its own verification.
+1. **Can we tell when it is done?** A bug report with a trigger, observed failure and a binding Spec clause may suffice. If the result depends on an unresolved choice, [clarify it](../skills/issue-refinement/SKILL.md). Check facts first. For example, [test whether an older reader accepts a new field](../skills/codebase-design/references/alternatives.md). The owner decides which versions to support.
+2. **Did the user authorize implementation?** A request to refine the issue ends with the update or draft. Once an authorized fix is clear, proceed without another confirmation.
 
-## Define what counts as done
+If Markdown export is clear, authorized and independently testable while PDF support is undecided, proceed with Markdown. Keep PDF visible and the issue open.
 
-For a feature or bug fix, find the matching issue first. Reuse it or, if none exists, create one under the project's rules and permissions. When starting or resuming work, check the latest issue body, acceptance criteria, and linked task status. If required issue access is missing, provide a draft and report the blocker. Do not start dependent work from a chat summary.
-
-An issue can start as a question. Before implementing, [check readiness](../skills/workflow-bootstrap/SKILL.md#check-issue-readiness) for each outcome. A bug report with the trigger, actual result and relevant Spec clause can be enough. If you would have to guess what counts as success, [refine the issue](../skills/issue-refinement/SKILL.md) rather than filling in assumptions.
-
-For example, if Markdown export is approved and independently testable but PDF support is undecided, an implementation request covering Markdown lets you proceed with it. Keep PDF open, not silently excluded. A request just to clarify the issue authorizes no implementation. Apply the same distinction if a gap surfaces during development or review.
-
-| Question | Where to record the answer |
+| Question | Authoritative source |
 | --- | --- |
-| What problem does this change solve, what is out of scope, and how will we know it is done? | Issue body, with links to actual approvals |
-| What do users need, and how will we measure the value of meeting that need? | Product requirements document (PRD), which may include undelivered requirements |
-| What does the system guarantee today under specific conditions? | Current Spec. Keep proposals in the issue or a linked proposal until delivery. |
-| How does the system work, and who owns state and dependencies? | Design, distinguishing implemented structure from intended changes |
-| Why did we make a decision that is costly to reverse? | An architecture decision record (ADR) when needed. Preserve the original rationale when superseding a decision. |
-| Which version passed which checks, and what remains unverified? | PR, or the candidate handoff before a PR exists. Keep detailed logs in run artifacts. |
+| What problem, decision, boundaries and acceptance criteria apply? | [Issue](../skills/workflow-bootstrap/references/issue.md) and linked approvals. For permitted untracked work, use the request and handoff. |
+| What do users need and how will we assess value? | Product requirements (PRD), which can include undelivered goals |
+| What does the system guarantee today? | Current Spec. Proposals stay with the issue until delivered. |
+| Who owns state and dependencies? | Design, distinguishing the current structure from planned changes |
+| Why make a consequential choice? | An architecture decision record (ADR) when needed |
+| Which version passed which checks? | [PR](../skills/workflow-bootstrap/references/pull-request.md) or candidate handoff, with links to evidence |
 
-Maintain each fact in one place. If a secondary tracker is required, link both ways and synchronize status without copying decisions, logs, or evidence. Incidental maintenance needs no separate issue.
+Update only affected documents. Use secondary trackers for links and status.
 
-## Choose the execution mode
+## Choose who writes and who reviews
 
-- **Direct:** The main agent implements and verifies a mechanical edit or a localized change with clear behavior and straightforward checks, provided no team trigger applies. For a bug, reproduce the failure before fixing it.
-- **Team:** Use this mode when the user requests multi-agent delivery, the work requires substantial coordination across modules, or the change materially affects authorization, external side effects, persistence or recovery, timeouts, or required CI coverage. The main agent assigns write boundaries and owns final acceptance. The implementer provides development evidence. An independent, read-only reviewer compares the complete candidate against a fixed baseline and checks both the contract and project standards. Recheck affected behavior after repairs.
-- **Review only:** Assign only an independent reviewer. Return findings without repairs or publication.
+Use [the execution rules](../skills/workflow-bootstrap/SKILL.md#choose-the-execution-mode) before editing. The writer and review requirement are separate decisions.
 
-The main agent answers a request for a second opinion by default. If you authorize a separate adviser, the main agent checks that advice against original sources. Consultation alone does not start team delivery or count as independent review.
+| Request | Writer | Review |
+| --- | --- | --- |
+| Correct a README typo | Main agent | Inspect the patch and affected links |
+| Fix a settled, low-risk display bug | Main agent | Reproduce, fix and replay |
+| Change one authorization check | Main agent for a local change | Independent review required even for one line |
+| Coordinate a change across modules or deliver as a team | Assigned implementer or isolated writers | Independent review of the combined candidate |
+| Give an informal second opinion | None | Main agent reports observations and limits |
+| Independently review a patch | None | Independent reviewer returns findings only |
 
-## Create subagents on demand
+An adviser can inform a decision when authorized. Consultation cannot satisfy a required review. For formal review, verify [fresh context and read-only controls](read-only-review.md) before relying on a reviewer. If those controls are unavailable, report the gap and keep acceptance blocked. The main agent owns final acceptance.
 
-`implementer`, `reviewer`, and `oracle` describe responsibilities, not preregistered roles. The main agent uses the [current harness's subagent controls](../skills/agent-workflow/SKILL.md#runtime-controls) to create each subagent when needed. Supply the task scope, original sources, absolute skill paths, permission limits, and expected results. Direct implementation and ordinary discussion use no subagents.
+## Verify and repair
 
-For team work, start the implementer first. Once the candidate is stable, start a separate reviewer. Resume them for focused follow-up when possible. If one becomes unavailable or loses essential context, [hand off the work](../skills/agent-workflow/references/execution.md#context-boundaries) with the original scope, updated decisions and evidence. A replacement reviewer needs the same isolation and comparison baseline. For review-only work, start just the reviewer.
+Choose the [evidence](../skills/agent-workflow/references/verification.md) while the original behavior is still available. Reuse a [project procedure](customization.md#reusable-verification-procedures) when possible. Check the boundary the user relies on. For example, a rollback guarantee requires a real transaction.
 
-Separate worktrees can still share a test database or service port. Give independent runs their own resources where possible. If two tests reset the same database, run them in sequence. Check interactions again once the changes are combined.
+The main agent synchronizes long-term documents before final review. Only verified guarantees enter the current Spec. Restoring an existing guarantee usually needs no Spec change.
 
-The reviewer must start with no inherited conversation from the main agent or implementer and remain read-only. A role name or prompt cannot enforce those controls. If the harness lacks a required capability, report the blocker. Do not change the harness configuration or pass off self-review as independent review.
+Return defects to the owner of each affected file. If the code is right and the Spec omits a case, the main agent corrects the Spec. If both are wrong, the implementation owner fixes and verifies the behavior first. Then the main agent synchronizes the Spec. Recheck affected evidence and include the final document changes in any required review against the original baseline.
 
-## Match evidence to the guarantee
+## Close out
 
-Choose the [verification method](../skills/agent-workflow/references/verification.md) before editing so the original behavior is still available. The execution mode determines who does the work. The claim determines what they need to show.
+Check [PR feedback](../skills/code-review/references/feedback.md) against the PR head, even if a local fix exists. For incomplete delivery or outstanding deployment or human acceptance, link the issue without closing it. [Verify closure](../skills/workflow-bootstrap/SKILL.md#close-the-issue) and any linked task before reporting success.
 
-| Claim | Evidence that matters |
-| --- | --- |
-| The bug is fixed | The original request produces the specified response and side effects. A passing helper test alone leaves the request path unverified. |
-| A refactor preserves behavior | The same representative cases pass before and after the change. Include relevant failures and state changes. |
-| Export finishes faster | Comparable runs produce complete, correct exports. Report the timing range and errors for each version. Timing the enqueue operation answers a different question. |
-| Existing clients still work | A supported older client reads the new response correctly, even if the client lives outside the repository. |
-
-For repeated checks, link a [project procedure](customization.md#reusable-verification-procedures) from the profile. Keep the result of each run with the candidate.
-
-Identify the candidate version, environment, and inputs for each check. A test with simulated storage can verify application logic, but not the behavior of a real database. If the contract promises transaction rollback, verify it against a real transaction. When the implementation, test cases, runner, or dependencies change, reassess affected evidence instead of making every role rerun the entire suite.
-
-The main agent merges only verified changes into the current Spec and preserves valid constraints added by concurrent work. Restoring an existing guarantee usually needs no Spec edit. In team mode, review the final documentation changes too.
-
-## Handle PR feedback and closeout
-
-When asked about [review comments](../skills/code-review/references/feedback.md), check each claim against the current PR. For example, a fix in the local worktree can leave the reported bug on the PR. Give the revision and evidence for each conclusion. A request to assess comments leaves the code and threads unchanged.
-
-Use a closing reference such as `Closes #42` only when merging satisfies every acceptance criterion. If deployment or human acceptance is pending, use an ordinary link. Even after automatic closure, check the actual state of the issue and any linked task. Retry only unfinished actions.
-
-Before handoff, [check for lessons](../skills/workflow-bootstrap/SKILL.md#before-handoff). If the same mistake recurs, first look for a way to remove the ambiguity or catch it with a check. Demonstrate the check on a failing example and on the fix. Keep written guidance for decisions that still require judgment.
-
-See the [worked example](../examples/issue-to-pr/README.md) and [trial scenarios](../skills/agent-workflow/references/scenarios.md).
+Record a [project lesson](customization.md#project-lessons) only when it can change future judgment. See the [worked example](../examples/issue-to-pr/README.md) and [core trials](../skills/agent-workflow/references/scenarios.md#core-trials).

@@ -1,6 +1,15 @@
 # Choose evidence by task
 
-Use only the sections that match the claim. Combine them when needed. For example, a faster parser still has to return the same results. Keep the evidence in the existing [handoff](execution.md#validation-responsibilities) or PR.
+Use the sections that match the claim. A faster parser still has to return the correct result.
+
+## Validation responsibilities
+
+Choose a check for each acceptance criterion and preserved guarantee before editing. The writer owns development evidence. The main agent owns final validation and acceptance. An independent reviewer inspects the evidence and tests concrete doubts within read-only limits.
+
+- Identify the candidate by fixed commit or by the actual contents, including relevant untracked files. Record the command or action, inputs, result, what it proves and what remains unverified. Include material build and environment details. Keep one current summary in the PR or handoff and detailed redacted logs in artifacts.
+- Match proof to the promised boundary. Fakes can verify local logic. Claims about real storage, processes or network behavior require checks there. Confirm the runner exercised the intended cases. Diagnose baseline failures and report their impact without weakening requirements.
+- Reuse valid evidence with its original candidate label. Recheck affected behavior and review after implementation changes. Reassess changed tests, fixtures, dependencies, builds or environments. For faithful document edits, check meaning and links. Rerun implementation checks if their inputs or guarantees changed.
+- Perform all required checks. Check prerequisites before expensive runs and separate competing jobs. A failed or unavailable required check blocks acceptance until resolved or covered by an authorized exception.
 
 ## Reproduce a bug
 

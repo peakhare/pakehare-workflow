@@ -1,90 +1,59 @@
 ---
 name: workflow-bootstrap
-description: Investigate behavior, compare designs, assess PR feedback, plan or resume delivery, check readiness and select execution and verification methods.
+description: Route a request, decide what needs an issue, choose who implements and reviews, and verify delivery or resume interrupted work.
 license: MIT
 ---
 
-# Project Workflow
+# Project workflow
 
-Read project instructions and `.agents/project-workflow.md` first. Use the project's actual document owners, permissions, validation and tracker rules. Resolve relative skill links from this file. Read only applicable methods and original sources. Report an unreadable required source and stop the affected work.
-
-The issue body owns delivery decisions and acceptance criteria. The PR owns verification evidence. The current Spec owns delivered guarantees. Discussion and planning alone do not authorize implementation, delegation, tracker writes or publication.
+Read the project instructions and `.agents/project-workflow.md`. Follow project rules, permissions and document ownership. Check relevant project lessons by risk. Read only applicable sources. Report missing required sources and pause dependent work.
 
 ## Match the request
 
-- **Explain or investigate only.** Trace sources read-only. Cite observed facts, distinguish hypotheses and identify any missing evidence. Stop with the answer.
-- **Compare options or prototype.** [Test the assumption](../codebase-design/references/alternatives.md#test-a-design-assumption) within the requested scope. Return the recommendation and limits. Continue to delivery only when implementation is also authorized.
-- **Refine an issue only.** Follow [issue refinement](../issue-refinement/SKILL.md). Return the authorized update or a draft and stop.
-- **Assess existing PR comments.** [Check each claim](../code-review/references/feedback.md) against the current PR. For feedback alone, report the findings and stop. Route requested repairs through the delivery rules below.
-- **Review a candidate only.** Go straight to [review only](#choose-the-execution-mode). Read the relevant issue without changing it. Return findings without file or tracker writes.
-- **Plan or deliver.** Follow the issue rules below. For an incidental chore with no related issue, go straight to [execution mode](#choose-the-execution-mode).
+- **Explanation or second opinion.** Investigate read-only. Cite facts, uncertainty and any next check. Use a separate [adviser](../agent-workflow/references/execution.md#oracle) only with authorization and [verified controls](../agent-workflow/SKILL.md#runtime-controls).
+- **Design comparison or prototype.** [Test the assumption](../codebase-design/references/alternatives.md#test-a-design-assumption) within scope and return the recommendation and limits.
+- **Clarification.** [Refine the issue](../issue-refinement/SKILL.md) and return the authorized update or a draft.
+- **Existing PR comments.** [Verify the claims](../code-review/references/feedback.md) against the PR head.
+- **Review a candidate.** For an informal walkthrough, report observations and limits. For a review-only assignment, request [independent review](../agent-workflow/SKILL.md#runtime-controls) and return findings without repairs or tracker writes.
 
-Give a second opinion yourself by default. Involve a read-only [adviser](../agent-workflow/references/execution.md#oracle) only for a specific question with separate delegation authority and verified [runtime controls](../agent-workflow/SKILL.md#runtime-controls). Choose the delivery mode independently.
-
-When resuming interrupted work, reconcile the [checkpoint](../agent-workflow/references/execution.md#issues-and-recovery) with current sources, actual changes and surviving evidence. Start at the first unresolved step after confirming scope and ownership.
+Stop at the requested result. Discussion, planning and review grant no implementation or publication authority. When resuming, [check prior progress](../agent-workflow/references/execution.md#issues-and-recovery) against the current tree and decisions.
 
 ## Decide in the issue
 
-For a feature or bug fix, find the matching issue first. Reuse it or create one with the project's type, labels and assignment rules when authorized. Check the live issue and any linked task before starting or resuming. Update the body and mark work active according to project rules and permissions. If required issue access or write permission is missing, return a draft or identify the blocker. Defer dependent work until the requirement is met.
+Incidental chores need no separate issue. For a feature or bug fix, search for a matching issue and reuse it. If none exists, create one under project rules when authorized. If required access is missing, provide a draft or report the blocker and pause dependent work.
 
-Keep the problem, goal, decision, boundaries and observable acceptance in the [issue body](references/issue.md). Link actual approvals for consequential tradeoffs; keep discussion in comments. Identify dependencies and split by independently verifiable outcomes, not by technical layer. Check relevant lessons by risk, not the entire history. If a secondary tracker is required, link both ways and synchronize status without copying decisions, logs or evidence into it.
+Skip creating a new issue only when project policy explicitly allows it, the search confirmed no match and the fix is authorized, local, low-risk, settled and easy to verify. This exception excludes features and changes requiring independent review. Record the trigger, expected result and proof in the handoff or PR. Missing access never qualifies.
 
-- **Incidental maintenance.** No separate issue is needed. Record relevant progress in a related issue when authorized.
-- **Settled behavior.** Cite the existing contract for a bug. Decide how to prove normal and important failure cases at the promised boundaries. Account for any missing acceptance runner before implementation.
-- **Unsettled guarantee.** Follow the [readiness check](#check-issue-readiness) before dependent work. Reconfirm only changed decisions.
-
-Use [product requirements](../prd-writing/SKILL.md) for product scope or value, [behavior contracts](../spec-writing/SKILL.md) for observable rules and [design](../design-writing/SKILL.md) for mechanisms. Link a versioned proposal only when it needs detailed review. Keep the issue authoritative for scope and approval.
-
-For a settled choice that constrains later work or is costly to reverse and whose rationale is not obvious, the main agent records an [ADR](../domain-modeling/SKILL.md#adr-candidates) with the delivery. A confirmed replacement always gets a new record. Link the real decision; do not invent rationale or request a second approval for recording it.
+For tracked work, read the live [issue](references/issue.md) and linked task on start or resumption. Keep scope, decisions, approval links and observable acceptance in the issue body. Update status when authorized. Synchronize only links and status with secondary trackers.
 
 ## Check issue readiness
 
-Check each tracked outcome before starting or resuming implementation and when new evidence casts doubt on it. Apply this **Definition of Ready** to the latest issue and its sources:
+For each outcome, answer two questions. Reuse the answers until scope, evidence or authorization changes.
 
-- What problem matters, and what result would solve it?
-- What is in and out of scope? How should key cases, including important failures, behave?
-- Has the owner settled consequential choices? What observable result would demonstrate completion?
+1. **Is the result clear?** A trigger, observed failure and binding Spec clause may suffice. If important cases, boundaries or acceptance require guessing, the outcome needs [refinement](../issue-refinement/SKILL.md). Otherwise it is ready.
+2. **Is implementation authorized?** If so, proceed with ready outcomes without asking again. Otherwise stop after the requested analysis or plan. Confirm additions before expanding scope.
 
-Judge substance, not filled fields. A trigger, observed bug and applicable Spec clause may suffice. Leave local implementation choices to the writer.
-
-Use these judgments internally, not as required labels, scores or tracker transitions:
-
-- **Needs Refinement:** A missing fact, conflict or open choice could change the result or how to judge it. Pause dependent work and use [issue-refinement](../issue-refinement/SKILL.md). Skip that skill for settled work.
-- **Ready:** The outcome is clear. Implementation still needs authorization.
-- **Ready to Implement:** The outcome is clear and covered by an implementation request. Proceed under the execution rules without asking again. If scope expands, confirm the addition before acting on it.
-
-While a decision is pending, proceed only with independently verifiable outcomes that are ready, authorized and unaffected by the answer. Keep blocked outcomes visible; partial delivery does not complete the issue.
+Continue independent, authorized work while a decision is pending. Keep unresolved outcomes visible.
 
 ## Choose the execution mode
 
-Before editing, establish authorization and select the mode for the whole change. Reassess if scope grows. In versioned projects, inspect the branch, worktree, intended base and local branch rules. Never assume the default branch name. Preserve existing changes; clarify ambiguous ownership before editing.
+For versioned work, inspect the branch, working tree, intended base and existing edits. Preserve others' changes. Decide separately before writing and reassess if risk changes.
 
-- **Review only:** use just the independent `reviewer` under [agent-workflow](../agent-workflow/SKILL.md) and return findings without repairs.
-- **Team:** required for requested multi-agent delivery, substantial cross-module coordination, or material impact on authorization, external side effects, persistence/recovery, timeouts or required CI coverage. Even one line may qualify. Follow [agent-workflow](../agent-workflow/SKILL.md) through independent review and acceptance.
-- **Direct:** for mechanical edits, routine maintenance and localized changes with straightforward validation when no team trigger applies. The main agent implements and verifies. Follow [TDD](../tdd/SKILL.md) for behavior changes and refactors. Apply the [validation responsibilities](../agent-workflow/references/execution.md#validation-responsibilities) for evidence. If the route is unclear, resolve it before writing.
+- **Who implements?** The main agent by default. Delegate implementation for requested team delivery, substantial cross-module coordination or parallel work needing isolated writers.
+- **Who reviews?** Require independent review for delegated implementation, an explicit requirement, or material changes to authorization, external side effects, persistence or recovery, timeouts or required CI coverage. One line may qualify. Otherwise the writer checks the change.
 
-Create required subagents through the [current harness](../agent-workflow/SKILL.md#runtime-controls) only where permitted. Direct execution uses no subagents. Report any missing required control or check. Never substitute self-review for independent review. Select [task-specific methods](../agent-workflow/references/task-methods.md) by actual technology and assignment.
-
-## Choose evidence before editing
-
-For direct and team work, identify the check and any baseline needed before changing code. Use the project's existing procedures. Select [verification methods](../agent-workflow/references/verification.md) for bugs, refactors, performance claims, downstream compatibility risks or checks against a running system. Include the relevant checks in team assignments. Mechanical edits need only the applicable fact or patch checks.
-
-## Verify in the PR
-
-For direct and team implementation, compare the delivered result with acceptance criteria and preserved promises. Synchronize affected documents before final review or handoff. Only verified guarantees enter the current Spec; restoring a documented promise usually needs no Spec edit. Keep undelivered product goals and target architecture distinct. Do not narrow the contract to pass.
-
-Link each applicable issue in the [PR](references/pull-request.md). Give the behavior difference, candidate identity, actual checks/results, evidence links and limits. Before PR creation, keep that evidence with the candidate for handoff. Keep logs in artifacts and redact sensitive details. Commit, push, PR creation, deployment and destructive operations each follow project authorization.
-
-## Close the issue
-
-Use a closing reference (for example, `Closes #42`) only if merging fulfills every acceptance criterion for that issue. Use an ordinary link for partial deliveries or outstanding deployment or human acceptance. The main agent verifies required checks, review, document updates and acceptance against the issue before closeout. Check current states even after automatic closure. Complete the issue and any linked tracker only as authorized, verify the resulting states, and retry only outstanding actions. If blocked, report the actual state and remaining action.
+For delegation or independent review, check [runtime controls](../agent-workflow/SKILL.md#runtime-controls) before editing. For mechanical work, inspect the patch and affected facts. For behavior changes or refactors, select [verification methods](../agent-workflow/references/verification.md#validation-responsibilities) before editing, then use [TDD](../tdd/SKILL.md) and applicable [specialist methods](../agent-workflow/references/task-methods.md).
 
 ## Before handoff
 
-Revisit lasting decisions. For a recurring mistake, prefer removing the source of ambiguity, enforcing the constraint with a type or static check, or testing the observable failure. Prove a new check catches the old failure or a representative counterexample and passes on the fix. Within scope, retire only guidance the verified safeguard fully covers.
+The main agent synchronizes affected [requirements](../prd-writing/SKILL.md), [Spec](../spec-writing/SKILL.md) and [Design](../design-writing/SKILL.md) before final review. Only verified guarantees enter the current Spec. Restoring one usually needs no edit. Record consequential, non-obvious choices in an [ADR](../domain-modeling/SKILL.md#adr-candidates). When a decision changes, link the new record to the original.
 
-When judgment remains necessary, record the recognizable trigger, check and supporting evidence in the project's lessons location or handoff. With no useful lesson or decision, write nothing. Lessons grant no authority to change guarantees or CI gates.
+Prefer a structural fix or check that fails on the old mistake and passes on the fix. When judgment remains necessary, update the matching project lesson with the trigger, cause, next check and evidence if authorized. Use the configured location or an existing `LESSONS.md`. Otherwise leave the lesson in the handoff. Retire obsolete guidance within scope. Skip duplicates and routine reports. Lessons grant no new permissions or guarantees.
 
-An optional read-only review of recent reversions, reopens and review findings can surface repeated misses. Suggest at most three evidence-linked improvements; with none, produce no report or tracker item. This is not a delivery gate.
+## Close the issue
 
-See [sources and licenses](../agent-workflow/references/sources.md).
+Verify scope, required checks, independent review when required and document updates before acceptance. Record evidence and limits in the [PR](references/pull-request.md) or handoff. Commit, push, PR creation, deployment and destructive operations each follow project permissions.
+
+Link tracked issues. Use a closing reference only if merging satisfies every criterion. Leave partial work, deployment or pending human acceptance open. Verify the actual issue and linked task states after closure and retry only unfinished actions.
+
+See [sources](../agent-workflow/references/sources.md).

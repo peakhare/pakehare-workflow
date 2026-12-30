@@ -117,7 +117,7 @@ class UpgradeTests(InstallerCase):
         self.install("--apply", "--github-templates")
         self.advance()
         for path in (self.skills / "tdd/SKILL.md", self.skills / "tdd/tests.md",
-                     self.skills / "grilling/SKILL.md", self.template, self.entry, self.profile):
+                     self.skills / "issue-refinement/SKILL.md", self.template, self.entry, self.profile):
             with self.subTest(path=path):
                 content = path.read_bytes()
                 if path != self.profile:
@@ -223,11 +223,39 @@ class UpgradeTests(InstallerCase):
         self.assertFalse(list(self.project.glob(".workflow-*")))
         self.install("--upgrade", "--apply")
 
+    def test_upgrade_retires_old_skill_and_keeps_project_lessons(self):
+        # Recreate an earlier distribution in the fixture's history.
+        manifest = self.source / "distribution.json"
+        previous = dict(MANIFEST, version="0.8.0", skills=[*MANIFEST["skills"], "grilling"])
+        manifest.write_text(json.dumps(previous))
+        legacy = self.source / "skills/grilling/SKILL.md"
+        legacy.parent.mkdir(exist_ok=True)
+        legacy.write_text("Former skill\n")
+        self.sha = commit_source(self.source)
+        lessons = self.project / "LESSONS.md"
+        lessons.write_bytes(b"# Project lessons\r\n")
+        self.install("--apply")
+        original = snapshot(self.project)
+        manifest.write_text(json.dumps(MANIFEST))
+        legacy.unlink()
+        self.sha = commit_source(self.source)
+        retired = self.skills / "grilling/SKILL.md"
+        retired.write_text("Local changes")
+        self.assertIn("grilling", self.assert_blocked("--upgrade"))
+        retired.write_bytes(original[retired.relative_to(self.project)])
+        self.assertIn("Remove .agents/skills/grilling/SKILL.md", self.install("--upgrade").stdout)
+        self.assertEqual(snapshot(self.project), original)
+        self.install("--upgrade", "--apply")
+        self.assertFalse(retired.parent.exists())
+        self.assertEqual(lessons.read_bytes(), b"# Project lessons\r\n")
+        self.assertNotIn("LESSONS.md", json.loads(self.lock.read_bytes())["files"])
+        self.install("--upgrade")
+
     def test_removed_skills_leave_only_local_files(self):
         self.install("--apply")
-        note = self.skills / "grilling/notes.md"
+        note = self.skills / "issue-refinement/notes.md"
         note.write_text("Local content")
-        removed = {"grilling", "domain-modeling"}
+        removed = {"issue-refinement", "domain-modeling"}
         skills = [name for name in MANIFEST["skills"] if name not in removed]
         (self.source / "distribution.json").write_text(json.dumps(dict(MANIFEST, skills=skills)))
         self.sha = commit_source(self.source)

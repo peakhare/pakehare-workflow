@@ -16,7 +16,7 @@ The following skills adapt [mattpocock/skills](https://github.com/mattpocock/ski
 | `code-review` | `code-review` |
 | `codebase-design` | `codebase-design` and its references |
 | `domain-modeling` | `domain-modeling` and its ADR and glossary formats |
-| `grilling` | `grilling` |
+| `issue-refinement` | Interview techniques from `grilling` |
 
 See the [workflow source notes](skills/agent-workflow/references/sources.md) for retained methods and local changes, and the [original MIT license](skills/agent-workflow/references/UPSTREAM-LICENSE).
 
