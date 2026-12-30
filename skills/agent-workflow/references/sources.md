@@ -12,6 +12,24 @@ Upstream: [mattpocock/skills](https://github.com/mattpocock/skills/tree/f3fc5632
 | domain-modeling | [domain-modeling](https://github.com/mattpocock/skills/blob/f3fc5632f401156837ee3872f14fe33ccf1024ea/skills/engineering/domain-modeling/SKILL.md) and ADR/Glossary formats | Terminology clarification, concrete scenarios, on-demand ADRs, one-paragraph rationale | Main-agent control of document writes; candidates do not masquerade as delivered capabilities |
 | grilling | [grilling](https://github.com/mattpocock/skills/blob/f3fc5632f401156837ee3872f14fe33ccf1024ea/skills/productivity/grilling/SKILL.md) | Decision trees, rounds of questions with settled prerequisites, recommended answers | Only unresolved questions affecting current scope, direct fact investigation by default, authorized delegation only |
 
+## pstack
+
+The [verification methods](verification.md), [design comparisons](../../codebase-design/references/alternatives.md) and selected handoff rules draw on [pstack](https://github.com/cursor/plugins/tree/af458a9b16b38f5777f6961c27cd628910380dfa/pstack) by Lauren Tan at revision `af458a9b16b38f5777f6961c27cd628910380dfa`. See the [upstream MIT license](PSTACK-UPSTREAM-LICENSE).
+
+| Upstream method | Local use |
+| --- | --- |
+| `poteto-mode` playbooks for investigation, bug fixes, refactoring, performance and session pickup | Separate explanation from delivery, collect the relevant baseline and check actual progress on resumption. |
+| `prototype` playbook and `arena` | Test a consequential technical choice in isolation. Compare options against the same cases and weigh advice against evidence. |
+| `principle-separate-before-serializing-shared-state` | Isolate test resources across concurrent writers and sequence conflicting operations. |
+| `principle-minimize-reader-load` and `principle-subtract-before-you-add` | Remove abandoned changes before handoff and keep specialist routing in one index. |
+| `principle-fix-root-causes`, `no-comments`, `principle-attack-the-premise` and `blast-radius` | Locate the broken invariant, examine suppressions, check similar paths and test assumptions behind failed repairs or downstream compatibility. |
+| `poteto-mode` handoffs and `principle-guard-the-context-window` | Send concise evidence and accessible references. Retain useful context for follow-up and recover it when replacing an agent. |
+| `babysit` playbook and `bugbot-triage` | Verify [PR feedback](../../code-review/references/feedback.md) against the current revision. Keep external actions separately authorized. |
+| `correct` and `principle-encode-lessons-in-structure` | Prove that checks catch recurring mistakes before retiring duplicate guidance. |
+| `benchmark-checklist` and `create-verification-skill` | Check completed work, comparable measurements and reproducible user actions. Projects own commands, environments and thresholds. |
+
+These methods fit the existing execution modes. They introduce no model selection, required plugin, automatic publishing or new approval stage.
+
 ## User-Customized Rules
 
 The issue/PR split, risk-based execution modes, writing skills, lessons and ADR triggers are local workflow decisions, not upstream conventions.

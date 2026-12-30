@@ -25,6 +25,14 @@ Use the project's issue and PR platforms. Keep existing templates and map decisi
 
 If the project also requires a linked task, record its parent task, assignment rules, two-way links, and status transitions. Synchronize only references and status. Keep decisions in the issue and verification evidence in the PR.
 
+## Reusable verification procedures
+
+If a check needs more than a command, link the project's existing test or runbook from the profile's Verification section. A short procedure can also live in the profile. Describe the prerequisites, how to identify a ready and isolated instance, the action to perform, the observations that establish success, where evidence survives and how to release test resources.
+
+For example, to check a CLI export, run the built command against a known fixture in a temporary directory. Check the exit status and parse the file to confirm the expected rows. Keep the redacted comparison outside the directory before cleaning it up. A zero exit status alone would miss a truncated file.
+
+Run a new procedure end to end before calling it verified. If it stops working, check whether the setup changed or the product regressed before revising the instructions. Keep project commands and fixtures in the adopting project.
+
 ## What the project decides
 
 The workflow defines methods and responsibilities. The project chooses its models and providers, test frameworks and required checks, domain terminology, deployment and release procedures, and internal compliance or audit requirements.
@@ -41,6 +49,6 @@ All harnesses use the same `.agents/skills/` directory. The workflow does not in
 
 Specialist skills provide methods without requiring particular tools. For example:
 
-- If the project uses Atlas, goose, golang-migrate, or Flyway, name it in the profile. Follow the project's actual migration rules.
+- Identify the database engine and migration tool in the profile. The shared migration methods cover PostgreSQL. A project using another engine should follow that engine's rules for locking, transactions and recovery.
 - The project owns its LLM provider configuration and SDK integration. Shared skills explain how to measure token usage, set budgets, and compare caching strategies.
 - A Python or frontend task with no Go component does not need `golang-patterns`. Load specialist skills only when the task calls for them.

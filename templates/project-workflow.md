@@ -22,6 +22,7 @@ Record actual commands, working directories, prerequisites, and required coverag
 | --- | --- |
 | Formatting, static checks, and routine tests | Not recorded |
 | Integration tests, checks against real dependencies, and full acceptance tests | Not recorded |
+| Reusable checks for specific user actions, expected effects, evidence and cleanup (if available) | Not recorded |
 
 ## Permissions and runtime
 

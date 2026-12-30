@@ -1,9 +1,18 @@
-# Alternative Comparison
+# Resolve a design choice
 
-Use only when a consequential interface or ownership issue has multiple reasonable options; do not turn every design task into a competition.
+Use the smallest check that can change the decision. Skip comparison when the contract or an established project constraint already settles it.
 
-Define shared goals, constraints, callers, and dependencies first, with a small example sufficient to illustrate the problem. The main agent compares necessary alternatives by default. Delegate read-only design tasks with distinct perspectives through the current runtime's subagent capabilities only when the user explicitly requests multiple agents or applicable instructions authorize delegation.
+## Test a design assumption
 
-Each alternative describes its interface and important constraints, a usage example, hidden internals, dependency handling, and actual tradeoffs. Perspectives may include a minimal interface, common callers, or necessary flexibility; alternatives must differ beyond names or file layout.
+1. Name the decision, the uncertain fact and the observation that would change the recommendation. For example, can the supported reader accept an extra field, or does the writer need a compatibility path?
+2. Check existing sources and tests first. If uncertainty remains, run the smallest authorized experiment against the relevant version. Use the same representative input and success condition for competing options. Change only what distinguishes them.
+3. Keep any prototype in disposable, isolated space outside the delivery. A read-only assignment permits only read-only checks. If the required experiment is unavailable, state the missing prerequisite and leave the fact open.
+4. Report the observed result, what it rules out, the recommendation and any limits. A successful read on one version says nothing about untested versions. Stop when the decision is supported or the remaining choice belongs to the owner.
 
-Compare how much callers need to know, change locality, natural testability, and compatibility and migration costs. Give an evidence-based recommendation. Subagents do not modify project files or approve alternatives; the main agent refers consequential choices to the user. Do not start more than three agents by default or automatically write an ADR.
+For a prototype request alone, return the result and stop. Keep experimental code out of the candidate. Verify the eventual implementation against the original acceptance criteria, including [downstream compatibility](../../agent-workflow/references/verification.md#check-downstream-impact) when relevant.
+
+## Compare interfaces
+
+For materially different interfaces or state owners, trace the same caller through each option, including a consequential failure. Include the current approach if viable. Compare caller knowledge, ownership of mutable state, testability and migration cost. Prefer the simplest option that meets the constraints. Explain which observation or tradeoff decided it.
+
+The main agent compares options by default. For [authorized advice](../../agent-workflow/SKILL.md#runtime-controls), give advisers the same cases and constraints. Resolve disagreement against evidence. Advisers remain read-only and consequential choices stay with the decision owner.

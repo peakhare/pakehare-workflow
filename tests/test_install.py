@@ -14,6 +14,14 @@ ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = json.loads((ROOT / "distribution.json").read_bytes())
 
 
+def relative_links(doc):
+    for link in re.findall(r"\]\(([^)]+)\)", doc.read_text()):
+        if "://" not in link:
+            path, _, anchor = link.partition("#")
+            target = (doc.parent / path).resolve() if path else doc
+            yield target, anchor
+
+
 def snapshot(root):
     return {p.relative_to(root): p.read_bytes() for p in root.rglob("*") if p.is_file()}
 
@@ -94,6 +102,43 @@ class InstallTests(unittest.TestCase):
             self.assertIn(f"\nname: {skill}\n", (root / skill / "SKILL.md").read_text())
         self.assert_relative_links(root, root.rglob("*.md"))
 
+    def test_installed_method_routes(self):
+        self.install("--apply")
+        root = (self.project / MANIFEST["install"]["skillsRoot"]).resolve()
+        refs = root / "agent-workflow/references"
+        routes = {
+            refs / "verification.md": ("workflow-bootstrap", "tdd", "code-review"),
+            root / "code-review/references/feedback.md": ("workflow-bootstrap", "code-review"),
+            refs / "task-methods.md": ("workflow-bootstrap", "design-writing", "tdd", "code-review"),
+            root / "codebase-design/references/alternatives.md": (
+                "workflow-bootstrap", "codebase-design", "design-writing", "issue-refinement"),
+        }
+        for method, skills in routes.items():
+            for skill in skills:
+                with self.subTest(skill=skill, method=method.name):
+                    entry = root / skill / "SKILL.md"
+                    self.assertIn(method, {path for path, _ in relative_links(entry)})
+        lock = json.loads((self.project / MANIFEST["lock"]["path"]).read_bytes())
+        for path in (*routes, refs / "PSTACK-UPSTREAM-LICENSE"):
+            self.assertIn(path.relative_to(self.project.resolve()).as_posix(), lock["files"])
+
+    def test_entry_reaches_skills_without_attribution_or_trials(self):
+        self.install("--apply")
+        root = (self.project / MANIFEST["install"]["skillsRoot"]).resolve()
+        notes = {"sources.md", "ecc-sources.md", "scenarios.md"}
+        pending = {root / "workflow-bootstrap/SKILL.md"}
+        visited = set()
+        while pending:
+            doc = pending.pop()
+            visited.add(doc)
+            for target, _ in relative_links(doc):
+                if (target.is_relative_to(root) and target.suffix == ".md"
+                        and target.name not in notes and target not in visited):
+                    pending.add(target)
+        missing = [skill for skill in MANIFEST["skills"]
+                   if root / skill / "SKILL.md" not in visited]
+        self.assertEqual(missing, [], "Skills missing a route from workflow-bootstrap")
+
     def test_repository_documentation_links(self):
         self.assert_relative_links(ROOT, ROOT.glob("*.md"))
         for folder in ("docs", "examples", "templates"):
@@ -101,16 +146,12 @@ class InstallTests(unittest.TestCase):
 
     def assert_relative_links(self, root, documents):
         for doc in documents:
-            for link in re.findall(r"\]\(([^)]+)\)", doc.read_text()):
-                if "://" in link:
-                    continue
-                path, _, anchor = link.partition("#")
-                ref = (doc.parent / path).resolve() if path else doc
-                self.assertTrue(ref.is_relative_to(root) and ref.is_file(), (doc, link))
+            for ref, anchor in relative_links(doc):
+                self.assertTrue(ref.is_relative_to(root) and ref.is_file(), (doc, ref))
                 if anchor:
                     headings = re.findall(r"^#+ (.+)$", ref.read_text(), re.M)
                     self.assertIn(anchor, [re.sub(r"[^\w -]", "", h.lower()).replace(" ", "-")
-                                           for h in headings], (doc, link))
+                                           for h in headings], (doc, ref, anchor))
 
     def test_conflicts_stop_before_writes(self):
         for name in (".agents/skills/tdd/local.md",

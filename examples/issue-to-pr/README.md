@@ -16,7 +16,11 @@ These issue and PR excerpts illustrate how to report evidence in a fictional pro
 
 ## Execution
 
-The change affects what gets persisted, so it requires team execution. The implementer first reproduces the misclassification, then checks each boundary in turn. The main agent updates the request handling rules in the current Spec. An independent reviewer checks the implementation, tests, and documentation against a fixed baseline and confirms that streaming cannot bypass the limit.
+The change affects persistence, so it requires team execution. The implementer sends an authenticated N+1 byte stream without a declared length to the local HTTP server. It returns 400. A request with the same bytes and a declared length already returns 413.
+
+Two earlier attempts to change the response mapper failed on the same stream. Both assumed the mapper received a distinct size error. The implementer checks the reader's output and finds that it has already converted the size error into an incomplete read. The mapper cannot tell the cases apart.
+
+The implementer adds a regression test that reproduces the 400, preserves the size error in the reader and confirms the test now passes. The implementer then replays the original request and checks the database. A genuinely incomplete stream within the limit must still return 400. The main agent updates the current Spec. An independent reviewer checks the reader's other consumers, tests and documentation against the fixed baseline.
 
 ## PR: distinguish oversized bodies from incomplete reads
 
@@ -28,7 +32,7 @@ The change affects what gets persisted, so it requires team execution. The imple
 
 | Check | Result and limitations |
 | --- | --- |
-| Local HTTP server with an isolated database | Requests with bodies of N+1 bytes returned 413 with or without a declared length. An incomplete read returned 400. None of the three failures created a record. A valid N-byte body was stored once. |
+| Local HTTP server with an isolated database | The original N+1 byte stream changed from 400 to 413. With a declared length it still returned 413. An incomplete read returned 400. None of the three failures created a record. A valid N-byte body was stored once. |
 | Request body with a read counter | The read count was zero when authentication failed. This does not establish gateway behavior. |
 | Independent review | The candidate passed both the contract and project standards checks. |
 | Production gateway | Unverified pending deployment acceptance. |

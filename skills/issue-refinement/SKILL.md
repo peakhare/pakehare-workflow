@@ -10,7 +10,7 @@ Follow the project's workflow entry for readiness and permissions. The main agen
 
 ## Establish the facts
 
-Read the latest issue, relevant discussion, linked approvals and applicable contracts. Compare them with the affected code, tests or examples. Investigate facts yourself; use the smallest authorized read-only check for an external assumption. If a source is unavailable, name what is missing and what depends on it. Do not present current behavior as the intended result.
+Read the latest issue, discussion, approvals and applicable contracts. Compare them with code, tests and examples. For a technical unknown that could change the plan, [test the assumption](../codebase-design/references/alternatives.md#test-a-design-assumption) within existing permissions. Identify missing evidence and what depends on it. An experiment can establish feasibility. The owner decides which behavior to promise.
 
 Use only the method needed for a remaining gap: [product requirements](../prd-writing/SKILL.md) for goals or scope, [behavior contracts](../spec-writing/SKILL.md) for observable rules and exceptions, or [design](../design-writing/SKILL.md) for feasibility or structural tradeoffs. None requires a new document just to refine an issue.
 

@@ -6,7 +6,9 @@ license: MIT
 
 # Code Review
 
-Read original contracts and current code; prioritize evidence. By default, one reviewer reports both axes separately without merging or reordering findings across axes. This skill neither starts other agents nor modifies project files. Within agent-workflow, the first review must use an independent reviewer with actual fresh context, and follow-up repairs keep the same reviewer and original scope.
+Read original contracts and current code. One reviewer reports each axis separately. This skill starts no agents and modifies no project files.
+
+For existing human or automated [PR feedback](references/feedback.md), check the claims against the current PR. Stop there for feedback alone. For a full review, apply [context boundaries](../agent-workflow/references/execution.md#context-boundaries) and cover the entire candidate.
 
 ## 1. Define the Review Target
 
@@ -18,12 +20,16 @@ Read applicable project standards and relevant lessons. For tracked work, read t
 
 Establish expected behavior from the original decision and accepted scenarios before evaluating writer claims. For a changed PRD, use [prd-writing](../prd-writing/SKILL.md)'s review branch; for a changed Spec, use [spec-writing](../spec-writing/SKILL.md)'s review branch. For changed Design or assessment of consequential structural changes, use [design-writing](../design-writing/SKILL.md)'s review branch; it selects specialist analysis for actual doubts. Reading unchanged contracts alone does not require the writing skills. Check fixture/expected/runner diffs even when code and tests pass together. Use existing source records under [validation responsibilities](../agent-workflow/references/execution.md#validation-responsibilities).
 
+For Go, databases, error handling, model cost, caching or requested output assessment, use the relevant [task methods](../agent-workflow/references/task-methods.md) within this review. Keep findings on the applicable axis and apply project standards.
+
 ## 2. Spec Axis: Contract Compliance
 
 - Check all consequential behavior, structural constraints and non-goals against original sources for omissions or unrequested changes; a coverage table is only an index.
 - Check interfaces, errors, persistence, compatibility, and external interactions, prioritizing high-risk guarantees.
+- For a new guard, retry, fallback or suppressed diagnostic, identify the condition it handles. Check whether it can hide a defect or bypass a required check. Cite the affected guarantee or standard and a concrete failure path before blocking.
 - Audit tests: the runner actually executes them, required awaits are present, key checks are not skipped, assertions are not swallowed, and expected values do not merely mirror implementation. Identify which check would fail if the target behavior were broken.
-- Check red causes and chronology. Fixture or environment failures are not behavior evidence. For behavior-preservation checks, state the regression failure mode without requiring manufactured red.
+- Check red causes and chronology. Fixture or environment failures are not behavior evidence. For preservation checks, identify the regression they detect without requiring a failure.
+- Use the applicable [verification methods](../agent-workflow/references/verification.md) to examine the original bug replay, refactor baseline, performance comparison, downstream assumptions or running-system evidence. Test the assumption most likely to change the verdict within read-only limits. Refer checks requiring writes to the main agent.
 - Check important invariants at each affected public writer, reader or decoder, including alternate-entry bypasses; the normal path alone is insufficient.
 - Distinguish implementation, behavior-test coverage, and verification at promised boundaries. Unit fakes do not prove real process, network, or storage guarantees; do not pass missing required evidence.
 - Check for contradictions among requirements, tasks, and validation. List pending document synchronization and issue acceptance assigned to the main agent as closeout obligations, without claiming they are complete. Pending PRD/Spec/Design synchronization requires focused review of the final diff before team acceptance under the corresponding writing skill. Missing documents assigned to this round's writer remain implementation defects.
@@ -38,12 +44,6 @@ Cite the standard for each finding or explicitly label it a judgment, explaining
 
 If the evidence warrants a missing check or ADR, or a proposed entry duplicates an existing safeguard or assumes an unapproved decision, flag it for the main agent under the [handoff check](../workflow-bootstrap/SKILL.md#before-handoff). Stay read-only; silence is appropriate when neither applies.
 
-## Task-specific Review Methods
-
-Within this same review, read only the applicable methods: [Go review](references/go-review.md) for Go concurrency or resource changes, [silent failures](references/silent-failures.md) for error propagation or suspicious fallbacks, and [PostgreSQL review](references/postgres-review.md) for queries, schemas, transactions, or migrations. TypeScript error work uses only [error-handling](../error-handling/SKILL.md)'s TypeScript reference and silent-failure checks as needed; it does not trigger Go or unselected framework rules. For an explicitly requested output-quality assessment, use [output evaluation](references/output-evaluation.md); its five axes do not prove domain factual correctness or replace contract and boundary evidence. Actual LLM cost or cache questions use the conditional [task methods](../agent-workflow/references/task-methods.md).
-
-These references are perspectives for the existing reviewer, not automatic agent dispatch, additional regular stages or separate approval criteria. Findings retain the Spec/Standards axes and evidence/disposition rules of this skill; upstream style thresholds do not override project standards.
-
 ## 4. Output and Rereview
 
 Report `Spec` and `Standards` separately as pass, blocked or indeterminate for this candidate. List main-agent closeout obligations separately. Each finding has a disposition:
@@ -56,8 +56,8 @@ Supply missing evidence when requested; the main agent adjudicates scope and dis
 
 An axis cannot pass while relevant contract blockers or implementation defects remain unresolved. Passing with suggestions must not conceal missing required proof. Review approval does not replace main-agent synchronization, final mechanical checks, or publishing authorization.
 
-Read artifacts and independently run focused checks for doubts under [validation responsibilities](../agent-workflow/references/execution.md#validation-responsibilities); explicit required checks apply. Generated-file checks go to the writer or isolation. Follow [context boundaries](../agent-workflow/references/execution.md#context-boundaries) for fresh first-review context and concise deltas. Source changes invalidate affected conclusions; retain old evidence labels and identify the new candidate before continuing.
+Inspect artifacts and run focused checks for concrete doubts under [validation responsibilities](../agent-workflow/references/execution.md#validation-responsibilities). Include required checks. Assign checks that generate files to the writer or an isolated environment. Source changes invalidate affected conclusions. Retain original evidence labels and identify the new candidate.
 
-For rereview by the same reviewer, read affected diffs, original findings, and new evidence, and assess related scope; do not reopen the complete delivery merely because later diffs arrived. For substantive contract changes, reread affected original text. Return concise findings or a pointer to a runtime-saved report; do not create a project report or second task ledger.
+For follow-up, inspect affected diffs, outstanding findings and new evidence. Reread changed contract clauses and revisit any conclusion that relied on them. Expand review where prior coverage cannot be established. Return concise findings or a link to a runtime report.
 
 See [sources](../agent-workflow/references/sources.md).

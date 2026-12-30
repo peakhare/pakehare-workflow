@@ -1,23 +1,21 @@
-# Task-specific Methods
+# Task-specific methods
 
-This guide coordinates which specialist skills and references to read for a specific technical task. Read only the methods matching the actual task, preserving approved contracts, project standards, and all authorization boundaries. These references are perspectives for the `implementer`, `reviewer`, and `oracle` responsibilities, not automatic agent dispatch or extra routine stages.
+Confirm the affected technology and task from project sources. Use only the rows and cross-cutting methods that match your assignment. Project rules take precedence. These references add no roles, permissions or approval steps.
 
-| Task | Methods to read when applicable |
-| --- | --- |
-| Go implementation / concurrency / resource fix | [golang-patterns](../../golang-patterns/SKILL.md); Go test work also uses [golang-testing](../../golang-testing/SKILL.md) under [tdd](../../tdd/SKILL.md); failure/cancellation work uses [error-handling](../../error-handling/SKILL.md)'s [Go reference](../../error-handling/references/go.md); review uses [go-review](../../code-review/references/go-review.md) and [silent-failures](../../code-review/references/silent-failures.md) for corresponding doubts. |
-| SQL / schema / migration | [postgres-patterns](../../postgres-patterns/SKILL.md); migration changes additionally use [database-migrations](../../database-migrations/SKILL.md); review uses [postgres-review](../../code-review/references/postgres-review.md); existing project migration tools and deployment contracts remain effective. |
-| TypeScript / JavaScript failure | [error-handling](../../error-handling/SKILL.md)'s [TypeScript reference](../../error-handling/references/typescript.md), selecting browser / Node.js / extension host semantics; [silent-failures](../../code-review/references/silent-failures.md) for swallowed-error doubts; do not load Go or unselected framework rules. |
-| Concrete Go build / vet / lint failure | [go-build-recovery](../../tdd/references/go-build-recovery.md), preserving existing tooling and behavior contracts. |
-| Actual LLM cost / budget question | [cost-aware-llm-pipeline](../../cost-aware-llm-pipeline/SKILL.md); no default cheap-model routing, layered retries, or circuit breakers without approved requirements. |
-| Repeated prompt cache / measured reuse question | [prompt-caching-strategy](../../prompt-caching-strategy/SKILL.md); verify provider semantics, access boundaries, and actual usage. |
-| Explicit output-quality assessment | [output-evaluation](../../code-review/references/output-evaluation.md); five expression-quality axes cannot establish factual correctness or substitute for domain acceptance. |
+| Task | Design and implementation | Review |
+| --- | --- | --- |
+| Go implementation, interfaces, concurrency or resource handling | [Go patterns](../../golang-patterns/SKILL.md) | [Go review](../../code-review/references/go-review.md) for concurrency or resource changes |
+| Go tests | [Go testing](../../golang-testing/SKILL.md) within [TDD](../../tdd/SKILL.md) | Check the affected behavior and test boundaries |
+| Go build, vet or lint failure | [Build recovery](../../tdd/references/go-build-recovery.md) for the failing command | Inspect the result of rerunning that command |
+| PostgreSQL queries, schema, transactions or pooling | [PostgreSQL patterns](../../postgres-patterns/SKILL.md) | [PostgreSQL review](../../code-review/references/postgres-review.md) |
+| PostgreSQL migration | Use [PostgreSQL patterns](../../postgres-patterns/SKILL.md) and [database migrations](../../database-migrations/SKILL.md) under the project's deployment rules | Check compatibility and recovery with [PostgreSQL review](../../code-review/references/postgres-review.md) |
 
-## Principles
+For another database engine, use its own locking and migration rules. A SQL file alone does not identify the engine.
 
-1. **Load on demand, not in bulk.** Do not load the entire collection into conversation context. Match the task to the specific row above.
-2. **Assign methods by task.** `implementer` uses implementation, testing, and build recovery methods; `reviewer` uses review perspectives; `oracle` uses design and evaluation methods.
-3. **Project contracts take precedence.** Project conventions (in `.agents/project-workflow.md`, `README.md`, or architecture documents) override generic skill suggestions.
-4. **No unauthorized infrastructure.** Reading cost, caching, or migration skills does not authorize introducing new infrastructure, routing pipelines, or migration tools.
-5. **Guidance, not runtime enforcement.** Shared Markdown files guide agent decision-making. They do not enforce filesystem sandboxing, network isolation, or automatic tool interception.
+## Across roles
 
-Skill origin, retained upstream licenses, and maintenance procedures are documented in [ECC sources](ecc-sources.md).
+- For failure or cancellation paths in Go or TypeScript/JavaScript, use [error handling](../../error-handling/SKILL.md) with the [Go](../../error-handling/references/go.md) or [TypeScript](../../error-handling/references/typescript.md) reference for the actual runtime. Check [silent failures](../../code-review/references/silent-failures.md) when a fallback may hide an error.
+- For model spending or measured cache reuse, select [cost analysis](../../cost-aware-llm-pipeline/SKILL.md) or [prompt caching](../../prompt-caching-strategy/SKILL.md) as applicable. Preserve project budgets, provider choices and access rules.
+- For an explicitly requested assessment of response quality, use [output evaluation](../../code-review/references/output-evaluation.md). Scores cannot establish domain correctness or delivery acceptance.
+
+See [sources and licenses](ecc-sources.md).
